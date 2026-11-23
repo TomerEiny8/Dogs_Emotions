@@ -1,0 +1,633 @@
+
+=== Slide 1 ===
+SPECIAL PROJECT · PART B
+Explainable Recognition of Horse Emotional States
+What the models look at, and what motion adds
+Student: Omer [last name]
+Supervisors: Hovav Gazit and Marcelo Feighelstein
+[presentation date]
+[NOTES] Opening, about 1 minute. This is the second part of the same project. The first semester built the detectors. This semester was a special project to continue it: explaining what the models look at, and bringing motion into the picture. I’ll recap the first part briefly, then spend most of the time on explainability and motion.
+
+=== Slide 2 ===
+WHAT THE VALENCE AND AROUSAL MODELS LOOK AT
+[PowerPoint: insert video V1_nothr_realtime.mp4 or V1_nothr_slow.mp4 here]
+[NOTES] Opening, about 1 minute. Let the video play while introducing the project. Panels: the original video; the valence model’s evidence (JET) and the same evidence per body region; then the same two for the arousal model. The paint changes once per second: each second shows the evidence averaged over its 30 frames, painted back onto the horse. Red regions carry more evidence than the horse’s average, blue less. Both horses were never in the models’ training data and both are called correctly.
+
+=== Slide 3 ===
+RECAP
+One project, two semesters
+PART A · FIRST SEMESTER
+Build the detectors
+Dataset, cropping, background removal
+Separate valence and arousal experts (DINO + LSTM)
+Late fusion into the four emotional states
+A first LIME → 3D explanation pipeline
+PART B · THIS TALK
+Explain them, and add motion
+Which body regions the valence model uses
+How much valence detection relies on motion
+Measure motion: three methods, one benchmark
+A motion-based arousal detector and a new 4-state result
+Part B · Explainability and motion · 3
+[NOTES] About 1 minute. Part A was about building detectors that work. Part B asks two questions: what are these models actually looking at, and how much of the emotional signal is simply movement? I’ll keep the Part A recap flat and short.
+
+=== Slide 4 ===
+RECAP · THE PROBLEM
+Horses hide what they feel
+Horses are prey animals: signs of pain and stress are subtle and brief. Manual scoring is slow and depends on the observer.
+1
+Predict the horse’s emotional state from video
+2
+Show which body parts the decision rests on
+Part B · Explainability and motion · 4
+[NOTES] About 1 minute. Two goals, unchanged since Part A: recognise the state, and explain the decision in anatomical terms a vet can check.
+
+=== Slide 5 ===
+RECAP · FOUR TREATMENTS
+Two axes, four emotional states
+High arousal
+Negative valence
+T4 · Spray
+Negative · high arousal
+T2 · Food
+Positive · high arousal
+T3 · Pinch
+Negative · low arousal
+T1 · Scratch
+Positive · low arousal
+Positive valence
+Low arousal
+Part B · Explainability and motion · 5
+[NOTES] About 1 minute. The circumplex model: valence (pleasant vs unpleasant) on the horizontal axis, arousal (calm vs activated) on the vertical axis. Each horse got four controlled treatments, one per quadrant. Labels: valence positive for T1 and T2, negative for T3 and T4; arousal high for T2 and T4, low for T1 and T3. Keep this picture in mind: later the amount of motion turns out to order the treatments T1, T2, T3, T4.
+
+=== Slide 6 ===
+RECAP · DATA AND EVALUATION
+Every score comes from a horse the model never saw
+15
+horses
+59
+videos, 4 treatments each
+38,326
+frames, all used
+1 of 15
+horses held out per test
+Background removed
+GrayST: t−5, t, t+5
+Leave-one-horse-out: train on 13 horses, pick the checkpoint on 1, test on the 15th. Frames → 30-frame sequences → one call per video.
+Part B · Explainability and motion · 6
+[NOTES] About 1.5 minutes. Same dataset as Part A. In Part B every number is strictly held out: the test horse never appears in training or in checkpoint selection. GrayST puts three grey frames, 5 apart, into the R, G and B channels, so DINO sees a hint of movement. Chance is 25% for four states and 50% for valence or arousal.
+
+=== Slide 7 ===
+RECAP · THE PART A DETECTOR
+Two experts, one vote
+Splitting the problem worked better than one 4-class network (video F1 0.36–0.39).
+Part B · Explainability and motion · 7
+[NOTES] About 1 minute. Keep it flat: two specialist models, each an LSTM over 30-frame sequences of DINOv2-B embeddings: the valence expert reads GrayST frames (t−5, t, t+5 stacked), the arousal expert reads single background-removed frames. The valence expert decides positive or negative, the arousal expert high or low, independently. A hard vote maps the pair to one of the four treatments: (positive, low) = T1 scratch, (positive, high) = T2 food, (negative, low) = T3 pinch, (negative, high) = T4 spray; the video takes the majority of its sequences. Everything in Part B builds on this decoupled design; later the arousal leg is replaced by motion.
+
+=== Slide 8 ===
+STARTING POINT FOR PART B
+Part A detection results
+Image experts, held-out horse, video level | Result
+Valence accuracy | 0.85 (chance 0.50)
+Arousal accuracy | 0.64 (chance 0.50)
+4 states: accuracy / macro-F1 | 0.56 / 0.55 (chance 0.25)
+Valence detection works well
+Arousal detection is the weak link
+Part B · Explainability and motion · 8
+[NOTES] About 1.5 minutes. Under strict leave-one-horse-out testing, the valence expert gets 85% of videos right. The arousal expert is close to chance: 0.64 of videos (38 of 59) (majority vote over sequences, the rule used for every number in this talk). The best four-state result of the image experts is a video accuracy of 0.56 and macro-F1 of 0.55; that is the number the new results are compared with.
+
+=== Slide 9 ===
+EXPLAINABILITY · WHERE PART A LEFT IT
+The Part A explainability pipeline: LIME → 3D → video
+LIME
+importance per frame
+A · SHIC Project
+onto the 3D horse
+B · Aggregate
+per window, cut at 0.8
+C · Reproject
+back onto frames
+D · Video
+JET heatmap overlay
+Part B · Explainability and motion · 9
+[NOTES] About 2 minutes. This is the configuration Part A ended with. LIME gives pixel importance for each class. Step A mapped each pixel to the 3D horse with SHIC, as a soft assignment: every pixel spread its importance over all 5,004 mesh points, weighted by similarity. Step B aggregated per 30-frame window and kept values above 0.8. Steps C and D projected the mesh values back onto the frames and rendered a JET video, shown here on the plain grey frame (H4, food). Part B found three problems with it: region scores tracked region size (r = 0.996), so all maps looked alike; a fold-mapping mismatch meant the explained models had seen the horse in training; and the threshold silently zeroed small values. The next slides are what replaced it. PowerPoint: insert slide10_partA_explanation_video_grey.mp4 over the last picture.
+
+=== Slide 10 ===
+THE PLAN
+Part B: three research questions
+1
+Which body regions does emotional-state detection rely on?
+2
+How much does detection rely on the horse’s motion?
+3
+Can motion be used to improve emotional-state detection?
+Part B · Explainability and motion · 10
+[NOTES] About 1 minute. The three questions follow the talk’s three sections. First, explain the models: which anatomical regions carry the evidence. Second, motion: measure it reliably, and ask how much the detection depends on it. Third, use motion directly as a detector, which is where the main improvement over Part A comes from.
+
+=== Slide 11 ===
+01
+Explainability
+Which body regions does the emotional state model use?
+[NOTES] Section 1, about 12 minutes in total. First make the explanations trustworthy, then read them.
+
+=== Slide 12 ===
+REGION MAPPING · STEPS 1–3 OF 4
+Every horse pixel gets a body region
+Video frame, background removed
+1 · SHIC: each pixel → its best-matching point of the 5,004-point mesh
+2 · Atlas: each mesh point → one of 15 regions
+3 · Regions back on the frame
+1 · Pixel → mesh point
+2 · Mesh point → region
+3 · Region → back on the frame
+4 · Region score
+Part B · Explainability and motion · 12
+[NOTES] About 2.5 minutes. Steps 1 to 3 of the new region mapping. Step 1: SHIC (a self-supervised shape-to-image correspondence model) gives every horse pixel a feature vector, compared with the feature vector of each of the 5,004 points of a 3D horse mesh; the pixel takes its single best match (argmax), not a blend of all points as in Part A. Step 2: the atlas assigns every mesh point to one body region. Step 3: because each pixel has one mesh point, it now has one region, shown painted back on the frame (right). How the atlas was built: (a) the mesh is the 3D horse template that SHIC uses (5,004 points, 10,004 triangles). (b) The 8 head regions (ears, eyes, above the eyes, mouth, nostrils, nasal, cheek, masseter) are the supervisor’s own parcellation of the same mesh, imported point by point from his PLY file. (c) The 7 body regions (neck, shoulder and withers, trunk, hindquarters, tail, fore legs, hind legs) were grown over the mesh surface from anatomically placed seed points, with the growth slowed at concave creases so the borders fall in natural grooves, such as where a leg meets the trunk; left and right are mirror images. (d) Clean-up: the head was made symmetric (32 points moved), small islands were absorbed into their neighbours, and the neck border was regrown (102 points). (e) The left / right names were checked against side-view videos (version 4.1). (f) Check on video: on the highest-motion videos only about 6% of pixels change coarse region between consecutive frames (9% at the fine level), so regions are stable enough to aggregate. Tools: Python with NumPy and trimesh for the mesh and PLY files, MeshLab to inspect them, and the SHIC model for the correspondences. Coarse vs fine: the 15 coarse regions have enough pixels in most frames for statistics; the 40 fine regions mostly split them into the horse’s left and right side and are used for figures only. The mouth is thin on the mesh but large enough in pixels (median 275 px per frame); the tail is often hidden.
+
+=== Slide 13 ===
+REGION MAPPING · STEP 4 OF 4
+Scoring a region: enrichment E
+E =
+importance in region ÷ pixels in region
+importance on horse ÷ pixels on horse
+E = 1: exactly what the region’s size predicts
+Reading the charts that follow
+reliably above 1: more evidence than its size predicts
+can’t be told apart from 1: about average
+reliably below 1: less than its size predicts
+Real example: valence model, positive class
+Region | Share of pixels | Share of importance | E
+Nostrils | 3.8 % | ≈ 6.2 % | 1.63
+Trunk | 18.2 % | ≈ 17.7 % | 0.97
+Hind legs | 1.6 % | ≈ 0.8 % | 0.46
+The trunk gets far more importance than the nostrils, only because it is bigger. Per pixel, the nostrils get 1.6× the horse’s average.
+1 · Pixel → mesh point
+2 · Mesh point → region
+3 · Region → back on the frame
+4 · Region score
+Part B · Explainability and motion · 13
+[NOTES] About 2 minutes. Say verbally what importance is: LIME hides random patches of the frame many times, re-runs the model and sees how much each patch raises the probability of the model’s class; every pixel gets its patch’s weight (negative weights set to 0). E divides the average importance of a pixel inside the region by the average importance of a pixel anywhere on the horse; equivalently, the region’s share of the importance divided by its share of the pixels. If importance were spread evenly, every region would score exactly 1, whatever its size. The example is real: the valence model, positive class, correct frames, median over the 15 horses (next slide). Nostrils cover 3.8% of the horse’s pixels and get about 6.2% of the importance, so E = 1.63; the trunk covers 18% and gets about 18%, E ≈ 1; the hind legs cover 1.6% and get about 0.8%, E = 0.46. The shares of importance are E × share of pixels, so they are approximate (medians over horses). The colour key is the one used in every region chart that follows: red = reliably above 1 (its 95% interval over horses stays above 1 and the horse-level test passes after correction for 15 regions), blue = reliably below 1 (used less than an average pixel, not zero), grey = can’t be told apart from 1. Aggregation: per frame, mean per horse, median over the 15 horses.
+
+=== Slide 14 ===
+EXPLAINABILITY · VALENCE, HELD OUT, CORRECT FRAMES
+The valence model reads the muzzle
+E = importance per pixel: region ÷ whole horse
+More than its size predicts → more important
+About what its size predicts → average importance
+Less than its size predicts → less important
+Positive
+Negative
+Positive: muzzle most; legs, tail and ears least
+Negative: hind legs and trunk most; ears and neck least
+Difference between the classes: muzzle higher for positive; hind body and legs higher for negative
+Part B · Explainability and motion · 14
+[NOTES] About 2.5 minutes. Held-out LIME, correctly predicted frames only, each class with its own map. Each bar is the enrichment E of one region: 1 = as much evidence as the region’s size predicts, 2 = twice, 0.5 = half; median over the 15 horses, the black line is the 95% bootstrap interval, and colour means significant after FDR. The 3D horses show the same numbers on the horse’s left side, one colour scale for all meshes in the talk (0.5× blue, 1× white, 2× red). Positive class (scratch, food): nasal 1.70, nostrils 1.63, cheek 1.45, masseter 1.29; ears 0.38, hind legs 0.46, tail 0.47, hindquarters 0.56, fore legs 0.62. Negative class (pinch, spray): hind legs 1.39, nostrils 1.17, trunk 1.12, cheek 1.12; ears 0.66, above the eyes 0.84, neck 0.84. Comparing the two classes horse by horse: nasal, nostrils and cheek are higher in the positive class (12–13 of 15 horses); hind legs, hindquarters, tail, fore legs and ears are higher in the negative class (FDR). Split-half reliability 0.94. Caveats: positive videos show more of the head, and part of the pooled ranking also appears with a randomly initialised model (backup slide); E is per pixel, so it is less affected by framing than shares. Reading the chart: “significantly above 1” means that across the 15 horses the region reliably gets more evidence than its size predicts: its 95% interval stays above 1 and the horse-level test survives the false-discovery correction over 15 regions. “Below 1” means reliably less than its size predicts (used less than an average horse pixel, not ignored). Grey means the data cannot tell it apart from 1. Comparing two regions: these tests compare each region with 1, not with each other. If two intervals do not overlap, one region clearly gets more; if they overlap, the chart does not say which one is more important.
+
+=== Slide 15 ===
+EXPLAINABILITY · AROUSAL IMAGE MODEL, HELD OUT, CORRECT FRAMES
+Arousal maps look like the valence maps
+E = importance per pixel: region ÷ whole horse
+More than its size predicts → more important
+About what its size predicts → average importance
+Less than its size predicts → less important
+High
+Low
+High: cheek most; ears and hind body least
+Low: muzzle most; ears and fore legs least
+Difference high vs low: only the nasal region (higher for low): no arousal-specific anatomy
+Part B · Explainability and motion · 15
+[NOTES] About 2 minutes. Same pipeline and the same chart as the previous slide, now for the Part A arousal image model (DINOv2-L, held-out LIME for all 59 videos, 95 GPU-hours), correct frames, each class with its own map. Both classes show the valence pattern: the muzzle above average (low: nasal 1.76, cheek 1.71, nostrils 1.56; high: cheek 1.29), ears, hindquarters and tail below. Comparing high and low horse by horse, only one region differs after FDR: the nasal region, higher in the low class (valence: 9 of 15 regions differ). The maps are also less reliable (split-half 0.55 and 0.79 for the two classes, valence 0.94), and on correct frames they correlate 0.94 with the valence map. Both models follow the treatment video: in scratching the camera and the horse put the muzzle forward, in the spray the body. So these maps describe the videos more than any arousal cue, which fits a model near chance. This is where the idea came from that arousal needs a different signal: motion. Rank correlations over the 15 regions: both arousal maps resemble the positive-valence map (0.89 each); the negative-valence map is the odd one out (0.61 with high, 0.49 with low); high and low arousal resemble each other (0.87). Reading the chart: “significantly above 1” means that across the 15 horses the region reliably gets more evidence than its size predicts: its 95% interval stays above 1 and the horse-level test survives the false-discovery correction over 15 regions. “Below 1” means reliably less than its size predicts (used less than an average horse pixel, not ignored). Grey means the data cannot tell it apart from 1. Comparing two regions: these tests compare each region with 1, not with each other. If two intervals do not overlap, one region clearly gets more; if they overlap, the chart does not say which one is more important. Note on ρ: it is the Spearman rank correlation. Rank the items (here, the 15 regions) in each list and correlate the two rankings. It runs from −1 to +1: +1 = the same order, 0 = unrelated, −1 = the reverse order. It is not a probability.
+
+=== Slide 16 ===
+EXPLAINABILITY · TAKEAWAY
+Valence: muzzle vs hind body. Arousal (image): no map of its own.
+Both arousal maps look like the positive-valence map (ρ = 0.89)
+The negative-valence map stands apart: hind legs and trunk
+High and low arousal: nearly the same map (ρ = 0.87)
+Next question: how much of this is movement?
+Valence · positive
+Valence · negative
+Arousal · low
+Arousal · high
+[NOTES] About 1.5 minutes. The four held-out image-model maps side by side, same colour scale (red = more evidence per pixel than the horse’s average, blue = less). Numbers are rank correlations of the 15-region profiles. Both arousal maps, high and low, look like the positive-valence map (0.89 each): muzzle up, ears, legs and hind body down. The negative-valence map is the odd one out, with the hind legs and trunk above average (0.61 with high arousal, 0.49 with low). High and low arousal are nearly the same map (0.87), which is why only one region separates them. The likely reason: the arousal image model mostly reflects what the videos show (muzzle-forward in scratching and food), not an arousal cue, which fits its near-chance accuracy. That sets up the motion part. Note on ρ: it is the Spearman rank correlation. Rank the items (here, the 15 regions) in each list and correlate the two rankings. It runs from −1 to +1: +1 = the same order, 0 = unrelated, −1 = the reverse order. It is not a probability.
+
+=== Slide 17 ===
+02
+Motion
+How much of the emotional signal is movement?
+[NOTES] Section 2, about 13 minutes. The starting question was about valence: is the valence model sensitive to motion, and how much does motion matter for recognising valence?
+
+=== Slide 18 ===
+MOTION · METHODS
+Three ways to measure motion
+All three use frames t−5, t, t+5, each cut around the horse’s own box: walking across the scene cancels out.
+Farnebäck flow
+Classic: fit a smooth surface to each patch and solve for its shift.
+RAFT
+Deep, pretrained: compare all pixel pairs, then refine the flow.
+3D vertex difference
+Map both frames onto the mesh; compare each mesh point.
+Part B · Explainability and motion · 18
+[NOTES] About 2.5 minutes. Optical flow gives every pixel a displacement vector. Farnebäck approximates each neighbourhood with a quadratic polynomial; if the second image is the first shifted by d, the coefficients give d directly, solved over a pyramid of scales, coarse to fine, so large movements are caught too. RAFT is a learned flow network (pretrained, frozen, never trained on horses): it compares deep features of every pixel in frame t with every pixel in frame t+5, then a recurrent unit refines the flow over several iterations. The 3D variant maps both frames onto the mesh with SHIC and measures how much the grey value at each mesh point changes. For the flow methods, a frame’s motion map is the mean flow length over the two 5-frame steps; per region it is the mean over the region’s pixels. Cutting each frame around its own horse box matters: the stored crops stretch neighbouring frames, and the whole horse walking would swamp the body-part motion.
+
+=== Slide 19 ===
+MOTION · BENCHMARK
+Testing the methods: is it really motion?
+•
+Pose keypoints (main test): a pose model finds body parts in t−5, t, t+5; their speed per region is the reference
+•
+Synthetic warps: known shifts applied to real frames
+•
+Brightness: only the light changes; no motion should appear
+•
+Leakage: motion reported on the background
+•
+Jitter: frame-to-frame noise
+Keypoints coloured by their body region · 822 frames, 15 videos
+Part B · Explainability and motion · 19
+[NOTES] About 2 minutes. The tests are listed in the order of the next slide’s table. The protocol was committed before any metric was computed, so the choice couldn’t be tuned to the result. The keypoint test is the main one: an independent pose model (DeepLabCut SuperAnimal-Quadruped) gives body-part positions in each of the three frames, so it is known how fast each part moved; each keypoint is assigned to a region through the same SHIC mapping. Filters, agreed after checking 20 frames by eye: likelihood at least 0.4 in all three frames, at least 10 keypoints per frame, outliers above 4× the frame’s median speed dropped, tail excluded because it is never detected. Synthetic warps: real frames shifted by known amounts, so the true motion is known. Brightness: only the lighting changes between frames, so any reported motion is false. Leakage: motion reported outside the horse. Jitter: frame-to-frame noise. A silhouette check (motion should sit where the outline changes) was also run. The keypoints only check the methods; they never enter the motion calculation.
+
+=== Slide 20 ===
+MOTION · BENCHMARK RESULTS
+Farnebäck became the main measure
+Method | Keypoints ρ ↑ | Synthetic ρ ↑ | Brightness ↓ | Leakage ↓ | Jitter ↓ | Role
+Farnebäck | 0.54 | 0.75 | 0.02 | 0.10 | 0.50 | main measure
+RAFT | 0.59 | 0.90 | 0.02 | 0.34 | 0.76 | comparator
+3D vertex diff. | 0.28 | — | 0.86 | 0.07 | 0.22 | not used
+Frame
+Farnebäck
+RAFT
+3D diff.
+Flows: pixels moved per 5 frames (0–15.7). 3D: grey-level change, own scale. Two older frame-difference methods were also tested as references.
+Part B · Explainability and motion · 20
+[NOTES] About 2 minutes. Columns: keypoints rho = rank correlation of a method’s regional motion with keypoint speed (median over horses; higher is better); synthetic rho = agreement with known synthetic shifts; brightness = false motion when only the brightness changes; leakage = motion reported on the background; jitter = frame-to-frame noise (lower is better for the last three). Numbers are on crops cut around the horse’s own box. RAFT scores highest on keypoints and synthetic shifts, but leaks three times more motion onto the background and is noisier; Farnebäck is close on keypoints, robust and smooth, so it became the main motion measure. RAFT stayed as the comparator and later turned out to be the better input for the deep model. The 3D vertex difference scores about half on keypoints and reacts to brightness: it measures appearance change on the mesh, not movement. The example frame is H11, pinch. References (if asked): the original pipeline’s motion step (‘Step E’) was a hybrid: Farnebäck flow kept only where the grey-level difference between frames exceeds a threshold. It scored keypoints 0.57 and synthetic 0.29, with 20× more false motion under brightness changes than Farnebäck. A plain binary frame-difference gate was tested too. Under the pre-registered rule no method clearly beat the old hybrid on keypoints; Farnebäck was chosen for robustness and accuracy on known motion. Note on ρ: it is the Spearman rank correlation. Rank the values in each list and correlate the two rankings. It runs from −1 to +1: +1 = the same order, 0 = unrelated, −1 = the reverse order. It is not a probability.
+
+=== Slide 21 ===
+MOTION · FINDING
+The amount of motion separates the four treatments
+3.4 px
+low arousal
+5.6 px
+high arousal
+6.6 px
+low arousal
+9.7 px
+high arousal
+T1 scratch
+T2 food
+T3 pinch
+T4 spray
++ Positive valence
+− Negative valence
+The measure
+How far a horse pixel moves, on average, between frames 5 apart (1/6 s), in pixels (Farnebäck).
+Significant in all 15 regions.
+Part B · Explainability and motion · 21
+[NOTES] About 2 minutes. This is the central motion finding. The number is the Farnebäck flow length: for every horse pixel, how many pixels (of the full video frame) that point moved between frame t and the frames 5 before and after, averaged over the horse’s pixels and over the frames of each treatment. 5 frames at 30 fps is 1/6 of a second. So in scratching a typical horse point moves about 3.4 pixels per sixth of a second; in the spray it moves almost three times as much. Because the whole-horse walk is removed first, this is body-part motion: head, legs, tail. The obvious confound was checked: horses appear about 15% taller in the frame in T1 and T2, but after dividing by the horse’s height in the frame the T4/T1 ratio is still 2.5. It also holds with RAFT and with a signed velocity that cancels crop jitter. Where on the body the horse moves changes little between treatments; how much it moves changes a lot. Caveat: part of this reflects how each treatment was delivered (a spray makes a horse move), so motion is a strong cue for the treatment, not proof of how horses express emotion.
+
+=== Slide 22 ===
+MOTION · KEY INSIGHT
+Motion tells arousal apart only once valence is known
+Positive branch
+T1 · low
+3.4
+T2 · high
+5.6
+Negative branch
+T3 · low
+6.6
+T4 · high
+9.7
+Low-arousal T3 moves more than high-arousal T2, so no single motion threshold works. Decide valence first; then, within each branch, more motion = higher arousal.
+Part B · Explainability and motion · 22
+[NOTES] About 2 minutes. This explains why the old arousal model struggled: if you pool all videos, the pinch videos move more than the food videos, so ‘more motion = high arousal’ is wrong half the time. Inside each valence branch it works: food moves more than scratching, spray more than pinch. The fitted thresholds confirm it: calling ‘high arousal’ in the negative branch needs 1.7 to 1.9 times more motion than in the positive branch. This is the design idea of the new detector.
+
+=== Slide 23 ===
+MOTION · BACK TO THE VALENCE EXPLANATIONS
+Does the valence model look where the horse moves?
+ME =
+motion of the pixels the model uses
+motion of the whole horse
+0.5
+1
+2
+(
+)
+0.96–1.05
+still parts
+no preference
+moving parts
+RESULT · VALENCE MODEL
+ME = 0.96–1.05
+No preference: the valence evidence is not on the moving parts.
+Part B · Explainability and motion · 23
+[NOTES] About 1.5 minutes. ME compares two averages of the Farnebäck motion over the horse’s pixels. Top: each pixel’s motion counted in proportion to its LIME importance (Σ I(p)·m(p) ÷ Σ I(p)): how much do the pixels the model relies on move. Bottom: the plain average over all horse pixels (Σ m(p) ÷ N): how much does the horse move. Above 1 = the evidence sits on parts that move more than average (say, a swinging head); below 1 = on still parts; 1 = no relation. For the valence model ME is 0.96–1.05 in both classes, in correct and wrong frames, and for real vs random models. If asked: per region, the Spearman rank correlation between how much a region moves and how much importance it gets is only +0.19 (15 regions, median over horses): weak; they agree on the muzzle, but the ears move a lot and get little importance. Careful wording: this does not mean the model is blind to motion. Its input already holds some movement (each GrayST frame stacks frames t−5, t and t+5, and the LSTM reads 30 frames in a row). It means the evidence is not placed on the parts that move most. Note on ρ: it is the Spearman rank correlation. Rank the items (here, the 15 regions) in each list and correlate the two rankings. It runs from −1 to +1: +1 = the same order, 0 = unrelated, −1 = the reverse order. It is not a probability.
+
+=== Slide 24 ===
+MOTION · AS A VALENCE DETECTOR
+For valence, motion adds little on top of the image
+Valence model
+Pipeline
+Video acc
+Video F1
+Image only
+GrayST frames
+→
+DINOv2
+→
+LSTM
+0.847
+0.847
+Motion only
+RAFT flow picture
+→
+DINOv2
+→
+LSTM
++ body translation
+0.814
+0.812
+Image + motion, joined
+DINOv2 (image)
++
+Farnebäck region motion
+→
+one LSTM
+0.797
+0.796
+Image + motion, averaged
+Image LSTM
++
+Motion LSTM
+→
+average of the two probabilities
+0.836
+0.836
+Motion alone nearly matches the image (0.81 vs 0.85), and combining them adds nothing measurable: the image model already holds most of what motion offers.
+Part B · Explainability and motion · 24
+[NOTES] About 2 minutes. Leave-one-horse-out, means over 3 seeds, video level (majority vote). Image only: the Part A valence expert. Motion only: the RAFT flow of each frame drawn as a colour picture, read by DINOv2 and an LSTM, plus the horse’s whole-body translation. Joined: the image embedding and the Farnebäck region-motion vector (motion per body region) side by side into one LSTM. Averaged: the image LSTM and the motion LSTM each give P(positive) for every 30-frame sequence; the two probabilities are averaged, the sequence is called positive if the average is above 0.5, and the video takes the majority of its sequences. No learned weights, no extra voting. Valence and motion are not unrelated: motion alone recognises valence in 81% of videos, because negative treatments move more overall. But the image model already carries that information: GrayST frames contain some motion, and the image shows posture. If either part is removed at test time from the joined model, it loses 5–9 points without the image and 3.5–5 without motion, so both are used, but neither combination passed the pre-registered test against the image model.
+
+=== Slide 25 ===
+03
+A motion-based arousal detector
+Valence from the image, arousal from movement
+[NOTES] Section 3, about 12 minutes. Where motion did make the difference: arousal.
+
+=== Slide 26 ===
+FOUR STATES · FIRST MOTION DETECTOR
+Valence first, then motion decides arousal
+Video
+30-frame sequences
+Valence model
+image LSTM, unchanged
+Farnebäck motion
+mean, spread, max, trend per sequence + per region
+Positive → logistic regression: T1 or T2?
+Negative → logistic regression: T3 or T4?
+Frame acc
+0.649
++16.9 %
+Part A 0.555
+Frame F1
+0.649
++19.5 %
+Part A 0.543
+Video acc
+0.644
++15.2 %
+Part A 0.559
+Video F1
+0.644
++17.5 %
+Part A 0.548
+T4 recall
+0.67
+±0 %
+Part A 0.67
+Part B · Explainability and motion · 26
+[NOTES] About 2 minutes. The design follows directly from the previous insight. The valence model stays frozen; its call picks a branch, and inside the branch only motion decides. The first version used simple Farnebäck motion statistics per 30-frame sequence (mean, spread, maximum and trend of the horse’s motion, plus the mean per region) and one logistic regression per branch. A logistic regression is the simplest classifier: a weighted sum of the standardised motion numbers plus a bias, passed through a sigmoid to give P(high arousal); in network terms, one neuron with no hidden layer. Its weights are fitted on the training horses by minimising the cross-entropy (log-loss), a convex problem with one solution. In the positive branch it learns T1 vs T2, in the negative branch T3 vs T4. Four states, leave-one-horse-out; percentages are relative improvements over the Part A image experts (for example video F1 0.644 ÷ 0.548 = +17.5%). Frames take their video’s call. Most of the gain was in scratch vs food. About half the remaining errors are valence errors, which motion can’t fix.
+
+=== Slide 27 ===
+AROUSAL · FINAL MODEL
+Let DINO read a picture of the motion
+1 · Crops t−5, t, t+5
+2 · RAFT velocity per pixel
+3 · What DINOv2 sees
+DINOv2
+frozen · 768 numbers per frame
+4 · Embedding
+Branch LSTMs
+T1 vs T2 · T3 vs T4
+5 · Arousal call
+Arousal alone (high vs low), compared with the Part A arousal expert
+0.734
++14.0 %
+video acc · Part A 0.644
+0.733
++14.4 %
+video F1 · Part A 0.640
+0.735
++16.0 %
+frame acc · Part A 0.634
+Part B · Explainability and motion · 27
+[NOTES] About 2.5 minutes. Five motion representations and two designs were tried. The winner turns the RAFT flow into a colour picture. Each pixel’s movement is an arrow; the arrow’s direction picks the colour on the wheel, and its length sets the brightness. Reading the wheel: moving right = red, down = yellow to green, left = cyan, up = blue to purple; diagonals take the colours in between. Black = not moving. Colours are directions, not a sequence: blue does not ‘move to’ red. Brightness = speed on one fixed scale for all videos (full brightness at 79.75 px), so most real frames are quite dark; the picture on the slide is brightened about 5× so the audience can see it. A region of one smooth colour moves as one piece; a sharp colour change means two parts moving differently (for example the head going up while the body shifts left). The same DINOv2 encoder that reads the frames reads this picture, so motion gets the same rich features as appearance. Forward velocity, the negative mean of the two flows, cancels small crop misplacements. RAFT runs pinned to one GPU model because its output changes slightly across GPUs. Metrics on the slide are for arousal alone (high vs low), with the branch chosen by the Part A image valence model, against the Part A arousal expert (static DINOv2-B LSTM on single background-removed frames: video accuracy 0.644, 38 of 59; F1 0.640; frame accuracy 0.634): video accuracy 0.734 and F1 0.733 (about 43 of 59 videos), frame accuracy 0.735 (frames take their video’s call); +14.0 %, +14.4 % and +16.0 %. If asked: with the branch chosen by the true valence instead, D reaches 0.785 video accuracy (about 46 of 59), but that is an upper bound the deployed model cannot reach, because it uses the correct valence. Honest caveat if asked: a two-branch design that reads image embeddings instead of motion reaches a similar arousal-alone accuracy, so part of the arousal gain comes from splitting by valence; motion’s extra value shows in the four-state result and in T4 recall (0.78 vs 0.67). For the four states: against the image experts it passed the pre-registered test at the sequence level, 13 of 15 horses better. Interestingly, the same picture idea on Farnebäck flow was the worst arousal model.
+
+=== Slide 28 ===
+THE FINAL DETECTOR
+Three legs, two decisions
+Video
+→
+Leg 1 · Valence (image)
+GrayST frame
+→
+DINOv2-B
+→
+Valence LSTM
+→
+P(positive) ≥ 0.5 ?
+If positive
+→
+Leg 2 · Arousal, positive side (motion)
+3 crops
+→
+RAFT
+→
+Flow picture
+→
+DINOv2-B
+→
+LSTM “P”
+→
+T1 scratch · low
+T2 food · high
+If negative
+→
+Leg 3 · Arousal, negative side (motion)
+3 crops
+→
+RAFT
+→
+Flow picture
+→
+DINOv2-B
+→
+LSTM “N”
+→
+T3 pinch · low
+T4 spray · high
+Each 30-frame sequence gets one of T1–T4; the video takes the majority vote.
+0.661
++20.6 %
+video F1
+0.667
++19.3 %
+video acc
+0.671
++20.9 %
+frame acc
+0.78
++16.4 %
+T4 recall
+Part B · Explainability and motion · 28
+[NOTES] About 2 minutes. The final configuration (A × D, the locked, pre-registered model). Step 1, valence: leg 1 is the Part A image valence model, unchanged (GrayST frames → DINOv2-B → LSTM); for each 30-frame sequence it gives the probability of ‘positive’. Step 2, arousal: that call picks one of two motion legs with the same motion input: three crops around the horse’s own box, RAFT optical flow, the flow drawn as a colour picture, DINOv2-B, and an LSTM. Leg 2, LSTM ‘P’, was trained only on positive videos and decides scratch (low) vs food (high); leg 3, LSTM ‘N’, was trained only on negative videos and decides pinch (low) vs spray (high). Each sequence gets one of the four treatments; the video takes the majority vote, and each frame takes its video’s call. Leave-one-horse-out, 15 horses, 59 videos, mean of 3 training seeds. Percentages are relative to the Part A detector (video F1 0.548, video acc 0.559, frame acc 0.555, T4 recall 0.67). If each frame instead keeps its own sequence’s call, frame accuracy is 0.465 (F1 0.464).
+
+=== Slide 29 ===
+RESULTS · FOUR STATES
+Final results, same 59 videos
+Valence | Arousal | Frame acc | Frame F1 | Video acc | Video F1 | T4 recall
+A · Image | D · RAFT motion · final | 0.671 | 0.664 | 0.667 | 0.661 | 0.78
+A · Image | C · Farnebäck motion | 0.649 | 0.649 | 0.644 | 0.644 | 0.67
+A · Image | B · Image (Part A) | 0.555 | 0.543 | 0.559 | 0.548 | 0.67
+Chance |  | 0.25 | 0.25 | 0.25 | 0.25 | 0.25
+Frame: each frame takes its video’s call · Video: majority vote over the video’s 30-frame sequences
+A valence, image: GrayST → DINOv2 → LSTM (Part A)
+C arousal, Farnebäck stats → 2 logistic (T1/T2, T3/T4)
+B arousal, image: BG-removed frame → DINOv2 → 1 LSTM (Part A)
+D arousal, RAFT → DINOv2 → 2 LSTMs (T1/T2, T3/T4)
+A × B = the Part A detector
+C, D: the valence call picks which of the 2 runs
+Part B · Explainability and motion · 29
+[NOTES] About 2 minutes. Each row is the image valence model A combined with an arousal model by the same vote. D, the final model: the RAFT flow picture read by DINOv2, with one LSTM for T1 vs T2 and one for T3 vs T4; the valence call picks which one runs. C: the first motion model, Farnebäck motion statistics with a logistic regression per branch. B: the Part A arousal expert, one LSTM for high vs low for all videos, reading DINOv2-B embeddings of single background-removed frames; A × B is exactly the Part A detector. Leave-one-horse-out, macro-F1, majority vote per video, model rows = mean of 3 seeds. Frame metrics: every frame takes its video’s call, so frame accuracy is essentially video accuracy weighted by video length; longer videos happened to be called right slightly more often, so these numbers are a little higher than the video ones. If asked: if every frame instead keeps the call of its own 30-frame sequence, with no voting, the final model gets 0.465 frame accuracy (F1 0.464) against 0.25 chance; single 1-second sequences are noisy, and the vote over a whole video removes most of that noise. The final model was the pre-registered one: against the pair of image models it passed the test at the sequence level, 13 of 15 horses better.
+
+=== Slide 30 ===
+RESULTS · STEP BY STEP
+From 0.548 to 0.661 video F1
+A × D · RAFT motion (final)
+0.661
+A × C · Farnebäck motion
+0.644
+A × B · Part A image experts
+0.548
+Chance
+0.250
+Start: Part A
++17.5 %
++2.6 %
+Video macro-F1, 4 states. Steps from Part A: arousal from Farnebäck motion, split by valence +17.5 % · RAFT motion picture with LSTMs +2.6 % (in total +20.6 %).
+A valence, image: GrayST → DINOv2 → LSTM (Part A)
+C arousal, Farnebäck stats → 2 logistic (T1/T2, T3/T4)
+B arousal, image: BG-removed frame → DINOv2 → 1 LSTM (Part A)
+D arousal, RAFT → DINOv2 → 2 LSTMs (T1/T2, T3/T4)
+A × B = the Part A detector
+C, D: the valence call picks which of the 2 runs
+Part B · Explainability and motion · 30
+[NOTES] About 1.5 minutes. Video macro-F1 of the four-state detector; each bar is the image valence model A combined with an arousal model. Read the arrow bottom-up, starting at Part A (A × B, 0.548). Step 1: keep the image valence model, and decide arousal from motion inside each valence branch, first with simple Farnebäck motion statistics and a logistic regression (A × C): 0.644, +17.5%. Step 2: replace that with the RAFT flow picture read by DINOv2 and two LSTMs (A × D): 0.661, another +2.6%. In total +20.6% over Part A; about 39 of 59 videos right against 33. Every way of combining image and motion that was tried plateaus near 0.66; with 15 horses, gains of 1–3 points between variants can’t be shown statistically.
+
+=== Slide 31 ===
+EXPLAINING THE MOTION MODEL · METHOD
+Black out one region, measure the drop
+DINOv2 → LSTM
+the arousal model
+P(call)
+full picture
+DINOv2 → LSTM
+the same model
+P(call), muzzle masked
+drop = P(call) − this
+15×
+Repeat for every region: one drop per region
+R =
+drop for the region ÷ its pixels
+all regions’ drops ÷ all horse pixels
+R plays the role of E: × the horse’s average per pixel, 1 = as its size predicts. E comes from LIME on the image models, R from masking on the motion model.
+Part B · Explainability and motion · 31
+[NOTES] About 1.5 minutes. LIME doesn’t fit a model that reads a flow picture, so the motion arousal model is explained by masking. For each 30-frame sequence: run the model on the normal flow pictures and note the probability of its own call. Then black out one body region in the flow pictures (in every frame where that region is visible, using the same pixel → mesh → region mapping as before), re-embed with DINOv2, re-run the LSTM, and note the probability again. The drop says how much the model needed that region. Do this for each of the 15 regions. The masked picture on the slide is an illustration of blacking out the muzzle. Big regions hide more of the picture, so the drop is divided by size exactly like E: R = (drop for the region ÷ its share of the horse’s pixels) ÷ (total drop over all regions ÷ total pixels). Drops and pixels are summed over all of a horse’s frames before dividing (frame-by-frame ratios were unstable when a frame’s total drop was near zero); then the median over the 15 horses, correct frames only. So E and R answer the same question with different methods: E is LIME evidence on the image models, R is masking sensitivity on the motion model; compare their patterns, not their exact numbers.
+
+=== Slide 32 ===
+EXPLAINING THE MOTION MODEL · CORRECT FRAMES
+Per pixel, the muzzle matters most to the motion model
+R = confidence drop per pixel: region ÷ whole horse
+More than its size predicts → more important
+About what its size predicts → average importance
+Less than its size predicts → less important
+High
+Low
+Most used: mouth, cheek, nostrils, masseter (1.6–5× their size)
+Least used: fore legs, ears, above the eyes
+Difference high vs low: none of the regions
+Part B · Explainability and motion · 32
+[NOTES] About 2 minutes. The masking score R from the previous slide, per region, for correct frames of the motion arousal model, each class with its own chart; same chart style and colour key as for E. Result: the muzzle leads by far. Mouth 3.5× (high) and 5.3× (low), cheek 3.0× and 4.2×, nostrils 1.6× and 3.8×, masseter 1.7× and 1.9×. Below 1: fore legs (0.56 and 0.41), and in the low class ears, above the eyes and trunk. ‘Below 1’ means masking that region changes the model’s confidence reliably less than its share of the pixels would predict: the model uses it less than an average piece of the horse, not necessarily not at all. High and low do not differ significantly in any region. Before dividing by size, the big regions (trunk, fore legs) dominated, simply because masking them hides more of the picture. If asked (random-weights check): untrained and label-shuffled copies of the motion model rank the regions almost the same way (ρ ≈ 0.83, against 0.86–0.98 between two trained seeds), and no region differs after correction; so, as for LIME, the ranking mostly reflects the flow picture itself, and training adds a much stronger response (about 6× larger drops). Small regions are stable: all 15 horses in every region, and leaving one horse out never flips a verdict. Note on ρ: it is the Spearman rank correlation. Rank the items (here, the 15 regions) in each list and correlate the two rankings. It runs from −1 to +1: +1 = the same order, 0 = unrelated, −1 = the reverse order. It is not a probability. Wording: the model relies on the muzzle’s motion; that does not show that horses express arousal there.
+
+=== Slide 33 ===
+EXPLAINABILITY · ALL MODELS SIDE BY SIDE
+Where each model looks
+Valence · image
+Arousal · image
+Arousal · motion
+Positive
+High
+High
+Negative
+Low
+Low
+Valence (image): muzzle for positive, hind legs and trunk for negative
+Arousal (image): copies the positive-valence map in both classes; no arousal region of its own
+Arousal (motion): the muzzle’s motion (mouth, cheek, nostrils, 1.6–5×); fore legs and ears least; high ≈ low
+How much is motion? Valence evidence is not tied to moving pixels (ME ≈ 1); the motion model reads only motion, and it is the arousal model that works
+Part B · Explainability and motion · 33
+[NOTES] About 2 minutes. All six maps on one colour scale, correct frames only, median over 15 horses, horse’s left side. Red = more than the region’s size predicts, blue = less. The two image columns are LIME enrichment E; the motion column is the masking score R, divided by size the same way, so the patterns can be compared but the numbers are different quantities. Several motion regions go beyond the scale (mouth up to 5.3×, ears down to 0.12×) and are drawn at the end colour. Rank correlations of the 15-region profiles: image arousal vs motion arousal 0.65 (high) and 0.77 (low); motion high vs low 0.89; positive valence vs motion low 0.74. Image vs motion arousal: both put the muzzle above average, but the motion model is far more concentrated on it (mouth, cheek and nostrils at 2–5× instead of 1.1–1.8×); the nasal region, high for the image model, is about average for the motion model; and the motion model uses the fore legs least, while the image model’s lowest are ears and hind body. How much is motion-derived: the valence model’s evidence has no preference for moving pixels (ME 0.96–1.05), although its GrayST input and LSTM give it some access to movement; the motion arousal model sees nothing but motion. The model that works for arousal is the motion one; the image arousal model, near chance, mostly repeats the valence-like map of the videos. Wording: these are the regions the models rely on, not proof of where horses express emotion; part of the motion differences reflects how the treatments were delivered. Note on ρ: it is the Spearman rank correlation. Rank the items (here, the 15 regions) in each list and correlate the two rankings. It runs from −1 to +1: +1 = the same order, 0 = unrelated, −1 = the reverse order. It is not a probability.
+
+=== Slide 34 ===
+CONCLUSIONS
+What Part B achieved
+•
+Trustworthy explanations: held out, one pixel → one region, no thresholds, checked against random models
+•
+Valence reads the muzzle: positive class on the muzzle, negative class on the hind legs and body
+•
+Motion orders the treatments T1 < T2 < T3 < T4; within a valence branch, more motion = higher arousal
+•
+Per pixel, the muzzle matters most to the motion model (mouth, cheek, nostrils); fore legs and ears least
+•
+Valence evidence sits on the muzzle, not on the moving parts; arousal is carried by how much the horse moves
+•
+4 states: 0.548 → 0.661 video F1 (+20.6 %) with motion for arousal; T4 recall 0.67 → 0.78
+Part B · Explainability and motion · 34
+[NOTES] About 1.5 minutes. Six take-home points. The fifth ties the two halves together: the valence model’s evidence sits on the muzzle and has no preference for moving pixels (ME ≈ 1), although its input does contain some motion; arousal is carried by how much the horse moves, which is what separates the four treatments. On the fourth point: untrained copies of the motion model rank the regions almost the same way, so the ranking mostly reflects the flow picture; training adds a much stronger response (backup slide). Caveats for questions: E and R are the same kind of ratio but different quantities (LIME evidence vs masking sensitivity), so compare their patterns, not their numbers; part of the motion differences reflects how each treatment was delivered. If time is short, land the first and last points: a cleaned-up explanation pipeline, and a four-state detector that went from 0.548 to 0.661 video macro-F1 under strict leave-one-horse-out testing.
+
+=== Slide 35 ===
+WHAT THE AROUSAL MODELS RELY ON
+[PowerPoint: insert video V2_nothr_realtime.mp4 or V2_nothr_slow.mp4 here]
+[NOTES] Closing, about 1 minute. Panels: the original video; the image arousal model’s evidence (JET) and the same per region; then the motion arousal model per region, where each region’s colour is how much the model’s confidence drops when that region is blacked out in the flow picture (red = relied on more than an average region, blue = less). Each second shows one value per region, averaged over its 30 frames. Note how the image model and the motion model point at different parts of the body.
+
+=== Slide 36 ===
+THANK YOU
+Questions?
+Omer [last name] · Supervisors: Hovav Gazit and Marcelo Feighelstein
+[NOTES] 15 minutes of questions. Likely ones: Is motion just the treatment protocol? (Partly; that’s the delivery caveat.) Why RAFT in the final model but Farnebäck as the measure? (Farnebäck is the robust measure; RAFT’s flow picture worked better as model input.) Why not a 4-class motion model directly? (Motion alone confuses T2 and T3; valence routing fixes that.)
+
+=== Slide 37 ===
+BACKUP · EXPLAINABILITY SANITY CHECKS
+Is it the model, or just the input?
+Image models (LIME)
+Random weights, per frame: maps barely match the real model (ρ 0.26–0.38; repeat runs 0.94): model-specific
+Averaged per horse: a random model also ranks the muzzle high (ρ 0.87–0.89), so the effect is real − random: nasal +0.22, ears −0.24
+Framing: T1 and T2 videos show more head; class claims use E, which removes area
+Errors: a wrong model looks at the same places; the muzzle evidence points the other way
+Motion model (masking R)
+Random weights / shuffled labels: same region ranking (ρ ≈ 0.83; two trained seeds 0.86–0.98)
+Real − random: no region differs after correction: the ranking mostly reflects the flow picture
+Training adds: about 6× larger confidence drops
+Small regions are stable: all 15 horses; leaving one out never flips a result; same verdicts at 100 and 200 px
+Part B · Explainability and motion · backup
+[NOTES] About 2.5 minutes, only if asked. Left, the image models: the randomisation test follows Adebayo et al.: re-initialise the model and explain again; if the explanation does not change, it explains the input, not the model. Per frame the LIME maps pass, but the horse-level ranking is partly a property of the images, so the trained model’s own contribution is real minus random. The camera shows the horses differently in the positive and negative treatments, so raw shares are confounded; and errors are not attention shifts. Right, the motion model (M35): the same masking was run with untrained (random-weights) and label-shuffled copies of the arousal LSTMs, on the same frames. Their 15-region profile agrees with the trained model’s at ρ ≈ 0.83, close to the agreement between two trained seeds, and after correction for 15 regions no region differs from the untrained models. So, as for LIME, the averaged ranking mostly reflects the flow picture itself: blacking out a small, high-contrast patch such as the mouth changes DINOv2’s embedding more per pixel. What training adds is a much stronger response: confidence drops about 6× larger than in the untrained models. Small regions are stable: all 15 horses count in every region; leaving any one horse out never moves a median across 1; requiring 100 or 200 visible pixels instead of 50 leaves every above / below 1 verdict unchanged (the mouth falls from 5.3× to 3.8× but stays above 1). Note on ρ: it is the Spearman rank correlation. Rank the items (here, the 15 regions) in each list and correlate the two rankings. It runs from −1 to +1: +1 = the same order, 0 = unrelated, −1 = the reverse order. It is not a probability.

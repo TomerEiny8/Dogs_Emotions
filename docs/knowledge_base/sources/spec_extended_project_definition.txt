@@ -1,0 +1,498 @@
+
+=== Page 1 ===
+Extended Project Definition (Supervisor):
+Anatomically Grounded Text Explanations
+for Canine Emotion Recognition
+Nov 10, 2026  ·  @Marcelo
+Overview
+The students will build a system that classifies a dog's emotional state (positive
+anticipation vs. frustration) from video, and explains each decision in plain language using
+the DogFACS facial actions that drove it.
+The system has three ideas at its core:
+Anatomical grounding. The SHIC-XE dense correspondence maps every face pixel to
+a vertex on a canonical 3D dog head. Each vertex carries a facial-region label, so every
+frame gets a pose-invariant region segmentation.
+Region-aware DogFACS detection. Each DogFACS detector sees only the features of
+its own region, which is expected to improve on whole-face detectors.
+Grounded text explanations. An LLM receives a structured evidence package (AU
+timeline, AU importance, region importance, prediction). It writes a general
+description of the video and a rationale for the decision, stating only what the
+evidence supports.
+Supervisor: Dr. Marcelo Feighelstein, SENSE Lab. Team: Tomer Einy and Emanuel
+Clearfield. Open question: co-supervisor and DogFACS expert for the evaluation study.
+Background and motivation
+The 2022 study showed that dog emotions can be recognised from faces, but its
+explanations stayed either too coarse or too visual. Boneh-Shitrit, Feighelstein, Bremhorst
+et al. (Scientific Reports, 2022) used 29 Labrador Retrievers filmed in a controlled
+protocol. Each was filmed in two experimentally induced states: positive anticipation and
+frustration.
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 1 of 13
+
+=== Page 2 ===
+A follow-up student project (Shemesh and Attia, 2026) turned Grad-CAM++ heatmaps
+into scores for five landmark-defined face regions and compared them with the DogFACS
+annotations. Only the ear region matched consistently, and that match was weak
+(Spearman ρ  = 0.127). Landmark regions also depend on head pose and on how accurate
+the landmarks are.
+The gap. No work yet gives explanations that are (1) anchored to anatomy independently
+of pose, (2) expressed in DogFACS terms, (3) checked for faithfulness to the model, and
+(4) used to improve the model itself. SHIC-XE, developed in the SENSE Lab for equine pain
+(IJCV), provides the anatomical anchor. Dogs would be its third species, after horses and
+a separate cattle paper.
+Terminology. The two classes are positive anticipation and frustration, as defined in the
+original protocol. Labels such as "happy/sad" must not be used.
+Positioning against our related work
+The new contribution is a change in role: SHIC-XE correspondence becomes an input to
+the model and the grounding for language, not only a post-hoc map.
+Approach (2022
+paper)
+Result Explanation it gives Limitation
+DogFACS
+variables →
+decision tree
+>71%
+accuracy
+Readable rules (e.g.
+"Ears flattener present
+→ frustration")
+Whole-face AU detectors
+were weak (51–74% per
+variable)
+DINO-ViT end-to-
+end
+89% video-
+level accuracy
+EigenCAM heatmaps,
+inspected by eye
+No quantification, no link
+to DogFACS terms
+Work Species Role of anatomy /
+explanation
+What this project adds
+SHIC-XE (IJCV) Horses, pain Post-hoc importance
+projected onto the
+canonical mesh
+Same projection, reused
+as the region-
+importance path
+Dynamic SHIC-XE Horses,
+valence and
+arousal
+Motion vs. appearance
+split of importance
+Per-region motion
+features for blink, nose
+lick and panting
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 2 of 13
+
+=== Page 3 ===
+Likely reviewer objections, and the planned answer.
+"This is SHIC-XE applied to another species." The paper's core results are the AU
+detection gain and the language grounding. Neither exists in the horse or cattle
+papers.
+"LLM explanations are post-hoc storytelling." Every claim is checked against the
+evidence and the manual DogFACS codes. Faithfulness is a reported metric, with a
+template baseline.
+"29 Labradors is too small and too narrow." Leave-one-dog-out, per-dog results, an
+"Eyes up" ablation and, if obtainable, an external dataset.
+"Region gains could come from any masking." Control with random regions of equal
+area (see experimental design).
+Research questions and objectives
+The project answers four questions, each tied to one measurable objective.
+1. RQ1: Does anatomical grounding improve DogFACS detection? Objective: compare
+region-restricted AU detectors with whole-face detectors on the same data and
+validation scheme.
+Work Species Role of anatomy /
+explanation
+What this project adds
+SHIC-XE cattle
+paper
+Cattle First transfer to a
+second species
+Dogs become the third
+species, with DogFACS
+codes every 0.2 s as
+ground truth for the AU
+path
+Boneh-Shitrit et al.
+2022
+Dogs DogFACS trees;
+EigenCAM inspected by
+eye
+Same data and labels;
+baseline 89% (DINO-
+ViT) and AU detectors
+at 51–74%
+Shemesh and Attia
+2026 (student
+project)
+Dogs Landmark regions +
+Grad-CAM++,
+compared with
+DogFACS
+Baseline for region
+agreement (ears only, ρ
+= 0.127)
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 3 of 13
+
+=== Page 4 ===
+2. RQ2: Can AU-based classification match end-to-end accuracy while staying
+interpretable? Objective: build a concept-bottleneck classifier (AUs → emotion) and
+compare it with the DINO-ViT baseline from the 2022 paper (89% video-level).
+3. RQ3: Do the two explanations agree? Objective: compare AU importance (from the
+bottleneck) with region importance (from SHIC-XE on the canonical mesh), per class
+and per region.
+4. RQ4: Are LLM explanations faithful and useful? Objective: generate a video
+description and a decision rationale from structured evidence, then measure claim
+accuracy against manual DogFACS codes, hallucination rate, and expert ratings.
+Data and resources provided
+The students start with the data, the annotations and the 3D mapping in hand. They do
+not build the correspondence model.
+Resource Content Notes
+Video dataset 29 Labrador Retrievers, 248 clips
+of 3 s at 25.25 fps, 1920×1080
+164 clips after balancing (82 per
+class); positive anticipation vs.
+frustration
+DogFACS
+annotations
+39 variables coded every 0.2 s by
+a certified coder
+11 core variables used by
+Bremhorst et al.; rare variables
+(e.g. nose lick) have few samples
+SHIC-XE dog
+mapping
+Dense pixel → vertex
+correspondence onto a canonical
+3D dog head mesh, per frame
+Provided ready to use; includes
+the canonical mesh
+SHIC-XE
+explanation code
+Projection of classifier
+importance onto the mesh
+From the equine SHIC-XE work
+(IJCV)
+Baselines 2022 paper results; code and
+outputs of the previous student
+project
+For comparison only; landmarks
+are not required
+Compute Lab GPU server Foundation-model features
+(DINOv2) are precomputed
+once and cached
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 4 of 13
+
+=== Page 5 ===
+The students must keep the leave-one-dog-out protocol throughout, so no dog appears in
+both training and test data.
+Methodology
+The pipeline has five stages. Two explanation paths, AU importance and region
+importance, meet in a single evidence package that the LLM turns into text.
+The AU path (top row of stages) and the SHIC-XE path (lower row) are built
+independently, then combined, so the text can say where they agree.
+Stage 1: Region segmentation from the 3D mapping
+Label the vertices of the canonical dog head mesh into DogFACS-aligned regions:
+ears, inner brow/forehead, eyes and lids, nose/muzzle, lips and lip corners, jaw/tongue.
+The labelling is reviewed with a DogFACS expert.
+project pipeline · 5 stages, 2 explanation paths
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 5 of 13
+
+=== Page 6 ===
+For every frame, use the provided pixel → vertex mapping to give each face pixel a
+region label. This gives one region mask per region per frame, independent of head
+pose.
+Check quality on a sample of frames: region masks are overlaid and inspected, and
+frames with low-confidence correspondence are flagged.
+Start coarse (about 6 regions). Split a region further (e.g. lip corner vs. lower lip) only if
+the mapping resolves it reliably.
+Stage 2: Region-aware DogFACS detectors
+Extract DINOv2 patch features per frame. Pool them inside each region mask to get
+one feature vector per region.
+Train one detector per DogFACS variable, fed only by the features of its anatomical
+region (e.g. ear AUs from ear features).
+Baseline: the same detectors fed by whole-face features. This comparison answers
+RQ1.
+For AUs that depend on motion (blink, nose lick, panting), add a short temporal
+window. The motion/appearance split from Dynamic SHIC-XE can be used per region
+here.
+Handle class imbalance with weighting or resampling, and report rare AUs separately.
+Stage 3: Concept-bottleneck emotion classifier
+Aggregate frame-level AU probabilities into video-level features: presence, duration,
+frequency, onset timing.
+Train an interpretable classifier (logistic regression, shallow tree or a small MLP with
+concept bottleneck) to predict positive anticipation vs. frustration.
+Compute per-video AU importance (SHAP values or model coefficients × activation).
+Compare accuracy with the DINO-ViT baseline (RQ2). Test with and without the "Eyes
+up" variable, which the 2022 paper flagged as a possible artifact of the protocol.
+Stage 4: SHIC-XE explanation on the canonical mesh
+Apply SHIC-XE to an end-to-end classifier (DINOv2 backbone) to project its
+importance onto the canonical mesh.
+Average maps across frames, dogs and classes to obtain population-level importance
+maps per emotion.
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 6 of 13
+
+=== Page 7 ===
+Compute region importance per video and compare it with AU importance from Stage
+3 (RQ3).
+Stage 5: Grounded LLM explanations
+Build a structured evidence package per video (JSON): prediction and confidence, AU
+timeline (onset, offset, frequency), top-ranked AUs with importance, region
+importance from SHIC-XE, and head movement from the mesh fit.
+Prompt an LLM to write two outputs:
+A. Video description: what the dog's face does over the clip, in DogFACS terms
+and plain language.
+B. Decision rationale: which AUs drove the classification, how strongly, and where
+the two explanation paths agree or disagree.
+The LLM may only state facts present in the evidence package. Every claim in the
+generated text is parsed and checked automatically against the evidence and against
+the manual DogFACS codes.
+Compare at least two LLMs and a template-based generator as a baseline.
+Work plan
+The steps run in order. Each one ends with a checkpoint to review with the supervisor
+before moving on.
+1. Onboarding and literature. Read the 2022 paper, the SHIC-XE paper, the DogFACS
+manual (core variables) and the previous student report. Literature summary on
+concept-bottleneck models and LLM-based explanation. Checkpoint: written
+summary and agreed terminology.
+2. Data setup. Load videos, DogFACS codes and the provided 3D mapping. Align frames
+with the 0.2 s annotation windows. Define leave-one-dog-out folds. Checkpoint: data
+loader and fold definitions frozen.
+3. Region labelling and quality check. Label mesh vertices into regions, generate per-
+frame region masks, inspect sample overlays, flag low-confidence frames.
+Checkpoint: region masks approved with the DogFACS expert.
+4. Feature extraction. Extract and cache DINOv2 patch features; pool per region and for
+the whole face. Checkpoint: cached features for all frames.
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 7 of 13
+
+=== Page 8 ===
+5. AU detectors. Train region-aware and whole-face detectors for each DogFACS
+variable with enough samples. Add temporal windows for motion AUs. Checkpoint:
+RQ1 comparison table.
+6. Emotion classifier. Aggregate AU outputs per video and train the concept-bottleneck
+classifier. Compute AU importance. Run the "Eyes up" ablation. Checkpoint: RQ2
+results against the 89% baseline.
+7. SHIC-XE explanations. Train the end-to-end DINOv2 classifier, project importance
+onto the mesh, and build per-class population maps. Compare region importance with
+AU importance. Checkpoint: RQ3 agreement analysis.
+8. Evidence package and LLM generation. Define the JSON schema, write prompts,
+generate descriptions and rationales for all test videos, and build the automatic claim
+checker. Checkpoint: RQ4 faithfulness metrics.
+9. Expert evaluation. Certified DogFACS coders rate a sample of explanations, blind to
+their source (LLM, template, or ground truth). Checkpoint: rating results.
+10. Write-up. Final report, presentation, clean code repository, and a draft manuscript for
+submission.
+Evaluation and success criteria
+All results use leave-one-dog-out cross-validation and are reported per fold, with mean
+and spread.
+Question Metrics Success criterion
+RQ1 AU detection F1, balanced accuracy, AUC per
+AU; paired test across folds
+Region-aware detectors beat
+whole-face detectors on most
+core AUs
+RQ2 Emotion
+classification
+Video- and frame-level accuracy,
+F1, per-dog accuracy
+Concept-bottleneck classifier
+close to the 89% baseline, with
+every decision traceable to AUs
+RQ3 Explanation
+agreement
+Rank correlation between AU
+importance and region
+importance, per class and region
+Agreement reported per region;
+disagreements analysed, not
+hidden
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 8 of 13
+
+=== Page 9 ===
+Negative results count as findings. One example is an AU that region restriction does not
+help.
+Detailed experimental design
+The design aims at results that hold up statistically across dogs, with controls for each
+claimed gain.
+Validation and statistics
+Leave-one-dog-out (29 folds). Hyperparameters are tuned with nested cross-
+validation inside the training dogs only.
+RQ1: paired Wilcoxon signed-rank test across folds, per AU; Benjamini–Hochberg
+correction across AUs.
+RQ2: McNemar's test at video level against the baselines; bootstrap confidence
+intervals resampled by dog.
+RQ3: Spearman correlation per region and class, BH-corrected, reported with
+absolute (not only normalised) importance.
+RQ4: inter-rater agreement for expert ratings (Krippendorff's α ); a mixed model with
+rater and video as random effects to compare explanation sources.
+Ablations and controls
+Question Metrics Success criterion
+RQ4 Text
+faithfulness
+Claim precision and recall vs.
+DogFACS codes; hallucination
+rate; deletion test (removing a
+cited AU changes the
+prediction)
+Hallucination rate near zero; LLM
+at least as faithful as the
+template baseline
+RQ4 Usefulness Expert ratings (correctness,
+completeness, clarity) on a
+Likert scale; inter-rater
+agreement
+Experts rate LLM explanations
+higher than templates on clarity,
+with no loss in correctness
+Ablation Question it answers
+Region masks vs. whole face vs. random
+regions of equal area
+Is the gain anatomical, or does any masking
+help?
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 9 of 13
+
+=== Page 10 ===
+Faithfulness protocol (RQ4)
+Extract each claim from the text and classify it: AU presence, AU timing, AU
+importance, region importance, prediction.
+Check each claim against the evidence package (consistency) and against manual
+DogFACS codes (correctness).
+Intervention test: set a cited AU to absent in the bottleneck and check that the
+prediction or confidence moves in the stated direction.
+Expert study: a stratified sample of videos (both classes, correct and incorrect
+predictions), 2–3 certified DogFACS coders, blinded to the explanation source.
+Deliverables
+Region labels for the canonical dog head mesh, with per-frame region masks for the
+whole dataset.
+Trained region-aware and whole-face DogFACS detectors, with the comparison
+results.
+Concept-bottleneck emotion classifier with per-video AU importance.
+SHIC-XE importance maps per video and per class on the canonical mesh.
+Evidence-package schema, prompts, generated explanations for all test videos, and
+the automatic claim checker.
+Ablation Question it answers
+Coarse (about 6) vs. fine regions How much spatial detail does the mapping
+support?
+With vs. without temporal window for
+motion AUs
+Do blink, nose lick and panting need motion?
+With vs. without "Eyes up" Is accuracy inflated by the protocol artifact?
+Bottleneck on predicted vs. ground-truth
+AUs
+Upper bound: how much is lost to AU
+detection errors?
+LLM with full evidence vs. AU-only vs.
+region-only
+Which evidence makes the text better?
+LLM vs. template generator Does the LLM add clarity without losing
+faithfulness?
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 10 of 13
+
+=== Page 11 ===
+Expert evaluation protocol and results.
+Documented code repository that can be reproduced end to end.
+Final report, presentation, and a draft manuscript.
+Risks and mitigations
+Publication target
+The target is a Q1 journal paper, with the students as co-authors.
+Risk Effect Mitigation
+Correspondence too coarse for
+small regions (lip corner vs.
+lower lip)
+Fine AUs share a
+region
+Start with about 6 regions; split
+only where mapping quality
+allows
+Low-confidence mapping on
+some frames (extreme pose,
+blur)
+Noisy region
+features
+Flag and exclude frames below a
+confidence threshold; report
+how many
+Rare AUs (e.g. nose lick) Detectors stay
+weak
+Report separately; restrict the
+bottleneck to AUs with enough
+samples
+Small, single-breed dataset (29
+dogs)
+Limited
+generalisation
+Strict leave-one-dog-out; seek a
+second dataset for external
+validation
+"Eyes up" artifact of the protocol Inflated accuracy Ablation with and without the
+variable
+LLM hallucination Unfaithful
+explanations
+Evidence-only prompting,
+automatic claim checking,
+template baseline
+Overlap with the IJCV SHIC-XE
+paper
+Reviewers question
+novelty
+Position the contribution as
+using the correspondence as
+model input and as grounding
+for text, not only as a post-hoc
+map
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 11 of 13
+
+=== Page 12 ===
+Working title: From pixels to words: anatomically grounded, language-based
+explanations of canine emotion recognition.
+Claimed contributions: (1) the second cross-species transfer of SHIC-XE (after
+cattle), which strengthens the generalisation claim; (2) anatomical correspondence
+used as model input to improve DogFACS detection; (3) natural-language
+explanations grounded in AUs, with measured faithfulness and expert validation.
+Candidate venues: Scientific Reports or Applied Animal Behaviour Science if the main
+story is the gains in detection and explanation. Engineering Applications of AI or
+Expert Systems with Applications if the main story is the method. Check quartiles in
+SJR/JCR at the time of submission.
+Strengthener: external validation on a second dataset (another breed or context), if
+one can be obtained.
+Supervisor notes
+These are the decisions to settle before kickoff, and the points where the student project
+and the paper diverge.
+Before kickoff
+Go / no-go checkpoint. Step 3 of the work plan (region masks on close-up head frames) is
+the critical test. If the mapping is unreliable on tight face crops, fall back to coarser
+regions or to frames with less extreme pose before continuing.
+Student scope vs. paper scope. The student project ends at the final report with RQ1–
+RQ4 answered on the 2022 dataset. External validation, the full statistical write-up and
+the manuscript are paper-level work that may continue after the project, with the
+students as co-authors.
+Confirm who labels mesh vertices into DogFACS regions: the students with expert
+review, or delivered with the mapping.
+Choose LLMs: at least one open-weight model run locally and one API model.
+Name a co-supervisor.
+Recruit 2–3 certified DogFACS coders for the rating study (Annika Bremhorst is the
+natural first contact).
+Ask about a second dataset for external validation (e.g. the Bremhorst follow-up
+food/toy study or the Pedretti audience study).
+Agree an authorship plan with the students and co-authors.
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 12 of 13
+
+=== Page 13 ===
+Student version. The students receive a shorter summary document. It covers goals,
+resources, steps, deliverables and working rules, and leaves out positioning, reviewer
+strategy and these notes.
+Extended Project Deﬁnition (Supervisor): Anatomically Grounded Text Explanations for Canine Emotion Recognition
+Page 13 of 13

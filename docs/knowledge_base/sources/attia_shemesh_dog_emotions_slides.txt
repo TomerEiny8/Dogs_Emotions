@@ -1,0 +1,179 @@
+
+=== Slide 1 ===
+Dog Emotions AI Explainability
+Context: Project B / A
+Semester: Winter 26
+Date: 25/08/26
+Students: Maya Attia, Netta ShemeshSupervisor: Marcelo Feighelstein, Hovav Gazit
+
+=== Slide 2 ===
+Our Goal
+Develop an explainable AI system for classifying emotions in dogs, providing insight into the facial regions driving the model’s predictions, and evaluating whether the model’s attention aligns with the facial cues identified by veterinarians.
+
+=== Slide 3 ===
+Our Solution
+
+=== Slide 4 ===
+Our Solution
+
+=== Slide 5 ===
+About the Data
+29 dogs across 231 labeled video recordings, classified as Happy or Sad. 
+Pre-annotated facial landmarks for each video frame
+Veterinary FACS annotations provided at 0.2-second intervals.
+[NOTES] Offal זה איברי פנים מסתבר
+
+=== Slide 6 ===
+Project Pipeline
+
+=== Slide 7 ===
+YOLO v8
+Analise the whole picture at once
+Quick and accurate
+Segmentation and classification
+
+=== Slide 8 ===
+Face Aligner
+Each part of the face has spesific landmarks marking it 
+We isolated the eyes landmarks and used an affine transformation to locate the dog's eyes in the center of the frame
+
+=== Slide 9 ===
+Example of Landmarks
+
+=== Slide 10 ===
+ResNet50
+ResNet: Pre-trained on ImageNet and fine-tuned for Happy vs. Sad classification 
+Leave-One-Dog-Out Cross-Validation: In each fold, one dog was excluded for testing while the remaining dogs were used for training.
+Generalization to unseen dogs: Evaluated whether the model learned emotion-related patterns rather than dog-specific characteristics
+
+=== Slide 11 ===
+Resnet50 - Results
+Average accuracy accross all 29 models: 0.86
+Average F1 accross all 29 models: 0.8
+
+=== Slide 12 ===
+Dog_ID | TP | TN | FP | FN | Accuracy | Precision | Recall_Sensitivity | Specificity | F1_Score
+1 | 170 | 412 | 0 | 74 | 0.887195122 | 1 | 0.696721311 | 1 | 0.821256039
+2 | 188 | 463 | 0 | 54 | 0.923404255 | 1 | 0.776859504 | 1 | 0.874418605
+3 | 246 | 339 | 0 | 0 | 1 | 1 | 1 | 1 | 1
+4 | 211 | 489 | 3 | 37 | 0.945945946 | 0.985981308 | 0.850806452 | 0.993902439 | 0.913419913
+5 | 212 | 313 | 1 | 30 | 0.944244604 | 0.995305164 | 0.876033058 | 0.996815287 | 0.931868132
+6 | 231 | 416 | 52 | 11 | 0.911267606 | 0.816254417 | 0.954545455 | 0.888888889 | 0.88
+7 | 46 | 272 | 0 | 107 | 0.748235294 | 1 | 0.300653595 | 1 | 0.462311558
+8 | 134 | 319 | 0 | 111 | 0.803191489 | 1 | 0.546938776 | 1 | 0.707124011
+9 | 161 | 372 | 1 | 11 | 0.977981651 | 0.99382716 | 0.936046512 | 0.997319035 | 0.964071856
+10 | 223 | 328 | 0 | 23 | 0.959930314 | 1 | 0.906504065 | 1 | 0.950959488
+11 | 240 | 206 | 155 | 0 | 0.742096506 | 0.607594937 | 1 | 0.570637119 | 0.755905512
+13 | 178 | 417 | 1 | 41 | 0.934065934 | 0.994413408 | 0.812785388 | 0.997607656 | 0.894472362
+14 | 250 | 201 | 212 | 0 | 0.680241327 | 0.541125541 | 1 | 0.486682809 | 0.702247191
+15 | 100 | 339 | 38 | 97 | 0.764808362 | 0.724637681 | 0.507614213 | 0.899204244 | 0.597014925
+16 | 236 | 234 | 184 | 0 | 0.718654434 | 0.561904762 | 1 | 0.559808612 | 0.719512195
+17 | 255 | 230 | 76 | 0 | 0.864527629 | 0.770392749 | 1 | 0.751633987 | 0.870307167
+18 | 252 | 125 | 353 | 0 | 0.516438356 | 0.416528926 | 1 | 0.261506276 | 0.588098016
+19 | 247 | 297 | 57 | 0 | 0.90515807 | 0.8125 | 1 | 0.838983051 | 0.896551724
+20 | 109 | 267 | 0 | 12 | 0.969072165 | 1 | 0.900826446 | 1 | 0.947826087
+21 | 163 | 336 | 5 | 5 | 0.980353635 | 0.970238095 | 0.970238095 | 0.985337243 | 0.970238095
+22 | 192 | 330 | 14 | 35 | 0.914185639 | 0.932038835 | 0.845814978 | 0.959302326 | 0.886836028
+23 | 0 | 320 | 0 | 246 | 0.565371025 | 0 | 0 | 1 | 0
+24 | 31 | 290 | 13 | 182 | 0.622093023 | 0.704545455 | 0.145539906 | 0.95709571 | 0.241245136
+25 | 232 | 401 | 38 | 4 | 0.937777778 | 0.859259259 | 0.983050847 | 0.913439636 | 0.916996047
+26 | 220 | 491 | 1 | 17 | 0.975308642 | 0.995475113 | 0.928270042 | 0.99796748 | 0.96069869
+27 | 231 | 270 | 4 | 0 | 0.992079208 | 0.982978723 | 1 | 0.98540146 | 0.991416309
+28 | 242 | 277 | 38 | 4 | 0.92513369 | 0.864285714 | 0.983739837 | 0.879365079 | 0.920152091
+29 | 235 | 318 | 7 | 2 | 0.983985765 | 0.97107438 | 0.991561181 | 0.978461538 | 0.981210856
+30 | 84 | 278 | 0 | 0 | 1 | 1 | 1 | 1 | 1
+
+=== Slide 13 ===
+Gradcamm++,  How it works:
+[NOTES] To interpret our ResNet50 model's decisions, we implemented Grad-CAM++ as a post-classification explainability layer. After the forward pass outputs the final class score (e.g., "happy" or "frustrated"), the algorithm computes the gradients of this score with respect to the feature map activations in the final convolutional layer. Unlike standard Grad-CAM, which relies on a simple global average, Grad-CAM++ leverages second and third-order derivatives to calculate precise, pixel-wise weights for each of the 2048 feature channels. This advanced weighting evaluates the importance of specific spatial activations within their receptive fields. By computing the weighted sum of these maps and applying a ReLU function to isolate positive contributions, we generate a localized heatmap that scores each spatial region, accurately highlighting the exact visual features that drove the model's prediction.
+
+=== Slide 14 ===
+Why gradcam ++
+Faster than LIME
+Utileses the fact that ResNet is differential
+
+=== Slide 15 ===
+Per Video vs Per Frame
+Video processing:  Averaging photo and heatmap from all of the video's frames.
+The conclusion: The model is infact consistent throughout the video.
+
+=== Slide 16 ===
+Results Processing - Workflow
+
+=== Slide 17 ===
+Results processing
+Face divided into 5 regions: Ears, Forehead, Eyes, Nose bridge, Mouth/Nose 
+Mean activation per region: 
+
+Normalize regional attention: 
+
+Output: relative attention distribution across the 5 facial regions, aggregated over frames.
+
+=== Slide 18 ===
+Results – Normelize validation
+
+=== Slide 19 ===
+Mapping veterinarian's actions to facial regions 
+ Averaging 5 frames into a time window matching the veterinarian FACS  
+ Comparing veterinarian's actions with the model’s intensity across the 5 selected facial regions 
+ Statistical analysis and data processing using F1 score, mean, median, Spearman correlation, and additional metrics used in our analysis
+Results – Compare to Vetrinare
+
+=== Slide 20 ===
+Results – Compare to Vetrinare
+
+=== Slide 21 ===
+The Results
+
+=== Slide 22 ===
+The model’s attention distribution shifts with emotional state, suggesting that different facial regions contribute to Happy and Sad classifications.
+Happy: higher attention to the Forehead and Eyes. 
+Sad: higher attention to the Ears, Nose bridge, and Mouth/Nose.
+Results – model attention patterns
+
+=== Slide 23 ===
+Results – model attention patterns
+Sad – attention to lower part of the face
+Happy – attention to upper part of the face
+
+=== Slide 24 ===
+Region-specific correspondence was observed.
+The strongest agreement was found in the ears.
+In the other facial regions, the correspondence was weaker and less consistent.
+This may reflect fewer veterinary annotations in some regions.
+Region | Vet=0  | Vet=1  | Relative attention change (%) | Spearman rho | FDR q
+Ears | 0.171 | 0.189 | 10.498 | 0.127 | 3.53E-13
+Forehead | 0.184 | 0.1869 | 1.514 | 0.009 | 0.757283
+Eyes | 0.215 | 0.218 | 1.49 | 0.004 | 0.799549
+Nose bridge | 0.228 | 0.219 | -3.802 | -0.038 | 0.066611
+Mouth / Nose | 0.194 | 0.201 | 3.721 | 0.035 | 0.068392
+Results – Vetrinars Comparison
+[NOTES] meaning that veterinary annotations were not always accompanied by increased model attention to the same region.
+
+=== Slide 25 ===
+The correspondence between is also mood-dependent
+In the ears we observed relatively consistent AI–veterinarian pattern. 
+In the Mouth/Nose region, the pattern reversed across moods: .
+Results – Mood dependent
+
+=== Slide 26 ===
+Next Steps – Ideas for future project
+
+=== Slide 27 ===
+Next Steps - Ideas
+
+=== Slide 28 ===
+Retrospective
+
+=== Slide 29 ===
+Challenges
+Analisys of complex data:
+ Preper the data 
+ Transforming Grad-CAM++ into quantitative measures 
+ Bridging AI and veterinary interpretation
+
+=== Slide 30 ===
+What We Learned
+
+=== Slide 31 ===
+Questions
