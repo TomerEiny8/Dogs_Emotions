@@ -18,6 +18,7 @@ The operating rules for agents are in [`/AGENTS.md`](../../AGENTS.md). This know
 | [06_reference_numbers.md](06_reference_numbers.md) | Every baseline number in one place, with its source and how comparable it is. |
 | [07_methodology_lessons.md](07_methodology_lessons.md) | A consolidated list of pitfalls and good practices drawn from all sources. |
 | [08_discrepancies_and_open_questions.md](08_discrepancies_and_open_questions.md) | Contradictions between the sources, plus the open questions to raise with the supervisor. |
+| [09_dataset.md](09_dataset.md) | **Audit of the actual data files (2026-12-03):** layout, master metadata, conditions, coding-sheet format and codebook, video properties, ID problems, prevalences. **Read this before writing any data code.** |
 | [sources/](sources/) | Raw text extracted from each source document (PDF and PPTX), for grepping. |
 
 ## Source documents
@@ -29,6 +30,7 @@ The operating rules for agents are in [`/AGENTS.md`](../../AGENTS.md). This know
 | **Prior dog project** | `מצגת סיום - אנונימיזציה בוידאו - העתקה (3).pptx`. Despite the file name ("final presentation – video anonymization"), it contains the slides of *Dog Emotions AI Explainability* by Maya Attia & Netta Shemesh, Winter 26, dated 25/08/26, supervisors Marcelo Feighelstein & Hovav Gazit | RQ3 baseline (ρ = 0.127, ears) |
 | **Horse Part B** | `Horse Emotions Part B Explainability and Motion.pptx`. Student "Omer", supervisors Hovav Gazit & Marcelo Feighelstein | Methodological template: SHIC region mapping, explainability metrics, motion |
 | **AGENTS.md** | `AGENT instructions.md`, copied to the repo root | Agent working rules (a synthesis of the above) |
+| **Dataset** | `Videos-…/Videos` (248 AVI + `.arch` + `Study 1_Raw data.csv`), `Coding_sheets_csv-…`, `labels.csv`. Received 2026-12-03 and stored in `data/raw/` (**git-ignored**; restricted data in a public repo) | The data itself. See 09 |
 
 ## The project in three lines
 

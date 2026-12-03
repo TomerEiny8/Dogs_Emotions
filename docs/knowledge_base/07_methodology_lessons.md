@@ -12,6 +12,18 @@ Each item names its origin: **[Spec]**, **[P22]** (paper 2022), **[Prior]** (Att
 6. **Dog IDs:** the prior project's IDs run from 1 to 30 with no dog 12. [Prior] Verify the mapping against the raw data before freezing the folds.
 7. **Watch for dog-level collapse.** In the prior project some dogs scored 0.52–0.62, and one never predicted the minority class. [Prior] Report per-dog accuracy and inspect the outliers.
 
+### Data handling (from the 2026-12-03 audit, [09](09_dataset.md))
+
+7a. **One source of truth:** `Study 1_Raw data.csv` (`sep=';'`, `decimal=','`). Not `labels.csv`, which has a duplicate, a wrong dog ID and nonexistent IDs.
+7b. **ID join:** for blinded IDs, `zfill(8)` IDs of 6 or more digits. The master CSV drops leading zeros.
+7c. **Per-clip FPS** (25.333 or 25.25). Never hard-code 25.25. Read the real frame count by decoding, and cross-check it against `CAP_PROP_FRAME_COUNT`.
+7d. **Coding-sheet parsing:** the `Time` decimal may be `,` or `.`. The trailing `lips part` column may be missing. Skip the `X(1).csv` duplicates. Treat the "not visible" and "unscorable" codes as masks, not negatives.
+7e. **Coded span:** sheets run past 3.0 s, to 3.2 or 3.4 s. Decide whether to include those rows (D12), and apply the decision identically to labels and to features.
+7f. **One code per category per timestamp.** AUs in the same category (e.g. lower face AU) are mutually exclusive in the labels. Don't treat absence-because-another-code-was-chosen as a confident negative without considering this (D17).
+7g. **Exclude the orphans:** clip 194 (no video) and `389.avi` (no metadata), until the question is resolved.
+7h. **Privacy:** never commit `data/raw/` (restricted dataset, public repo), and never print dog names.
+7i. **Condition sub-types** (P/PreN/NP, N/NN/PNN) and the short-ID vs. blinded-ID batches could act as confounds (recording batch, trial order). Check that the classifier isn't learning the batch. For example, report accuracy per condition type.
+
 ## Confounds
 
 8. **Eyes Up** is a probable artifact (food above the eyeline). Report every RQ2 number with and without it. [P22][Spec] Head up and Head down may carry similar protocol information; consider them in the same ablation family (suggestion, needs supervisor sign-off).

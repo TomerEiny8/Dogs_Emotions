@@ -31,7 +31,26 @@ They were selected for prevalence ≥10% in either condition and at least substa
 | Ears downward | Bremhorst 2022 | ↑ frustration |
 | Upper lip raiser | Bremhorst 2022 | ↑ frustration, but reward-type dependent |
 
-## Sample counts available (Paper 2022, Table 4; balanced frame sets)
+## In our coding sheets (audit 2026-12-03; full codebook in [09_dataset.md](09_dataset.md) §3)
+
+- The sheets use **names, not numeric codes**: for example `ears flattener`, not `EAD103`. Map names to codes in one constants module.
+- **Categories:**
+  - *upper face AU*: inner brow raiser, blink, eye closure
+  - *lower face AU*: jaw drop, nose wrinkler & upper lip raiser, lip corner puller, lower lip depressor, upper lip raiser, lip pucker, mouth stretch
+  - *lips part*: its own column
+  - *action descriptors*: tongue show, nose lick, suck, lip wipe, blow
+  - *ear action descriptors*: ears flattener, forward, adductor, downward, rotator
+  - *gross behaviour*: includes **panting**, plus sniff, vocalisation, chewing, lick, body shake
+  - *head direction codes*
+  - *eye direction codes*: includes **eyes up**
+  - *not visible* / *unscorable*: exclusion flags
+  - *selfmade*: squint
+- **Only one code per category per 0.2 s point**, so two ear codes or two lower-face AUs never co-occur in the data.
+- **Annotation-point counts for the 11 core AUs:** ears flattener 1,577 · lips part 834 · inner brow raiser 454 · jaw drop 137 · blink 105 · ears adductor 89 · tongue show 82 · lip corner puller 56 · panting 52 · nose lick 32 · lower lip depressor 27.
+- **Context codes:** eyes up 644 · ears forward 443 · head up 813 · head down 748.
+- **Nose lick has only 32 points (2 of them positive).** Lower lip depressor has 27 and panting 52. Below any sensible detector threshold, these will probably go in the "rare AUs reported separately" bucket.
+
+## Sample counts in the paper (Paper 2022, Table 4; balanced frame sets)
 
 Ears flattener 5,772 · Eyes up 4,096 · Head down 3,686 · Head up 3,282 · Ears forward 2,860 · Head turn right 2,772 · Lips part 2,176 · Ears adductor 574 · **Nose lick 40**.
 
@@ -45,6 +64,6 @@ These counts come from the 2022 balancing rule, and they are frame images rather
 
 ## Annotation timing facts
 
-- One coded frame every 200 ms gives 15 points per 3 s clip.
-- Video at 25.25 fps gives about 75.75 frames per clip, and 0.2 s = 5.05 frames. **Align by timestamp**, not by stepping every 5th frame.
+- The paper's figure is one coded frame every 200 ms, or 15 points per 3 s clip. **The actual sheets have 16–18 points per clip (0.0 to 3.0/3.2/3.4 s)**, because clips run 3.00–3.59 s.
+- Clip FPS is 25.333 or 25.25, with 76–91 frames per clip. **Align by timestamp using each clip's own FPS**, never by stepping every 5th frame.
 - Blink lasts less than 0.5 s, so it can fall between annotation points. Expect label noise for short events.

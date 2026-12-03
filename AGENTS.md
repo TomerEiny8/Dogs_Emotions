@@ -42,20 +42,28 @@ Build a system that classifies a dog's emotional state from short face videos, *
 
 ## 3. Dataset
 
-All facts below come from the 2022 paper and the spec.
+The facts in this section come from the 2022 paper and the spec, **corrected by an audit of the actual files on 2026-12-03**. The full audit is in `docs/knowledge_base/09_dataset.md`.
 
 | Item | Value |
 |---|---|
-| Subjects | 29 Labrador Retrievers (19 F, 10 M; age 2–9.5 y, mean 5.22) |
-| Clips | 248 clips of 3 s each, 25.25 fps, 1920×1080 |
-| Sessions per dog | 3 positive and 6 negative (raw class ratio 1:2) |
-| Balanced set | 164 clips (82 per class), made by random undersampling that keeps class balance within each dog. **Canonical unless told otherwise.** |
+| Subjects | 29 Labrador Retrievers. Dog IDs 1–30, **no ID 12**. 19 F, 10 M; mean age 5.22 y. The files list a range of 1.5–9.5 y; the paper says 2–9.5. |
+| Clips | 248 clips listed. **247 usable**: clip 194 has no video, and `389.avi` has no metadata. 1920×1080, FMP4 AVI. **3.00–3.59 s and 76–91 frames per clip. FPS is 25.333 for 160 clips and 25.25 for 88.** |
+| Sessions per dog | 9 trial types (`Newcondition`). Positive: P, PreN, NP. Negative: N_1, N_2, NN_1, NN_2, PNN_1, PNN_2. In total 86 P and 162 N clips; some dogs are missing a clip. |
+| Balanced set | 164 clips (82 per class), made by random undersampling that keeps class balance within each dog. **Canonical unless told otherwise.** ⚠ **The list is not in our files**, and the 86 → 82 reduction is unexplained. Get the list or rebuild it, then freeze it. |
 | Induction | High-value food reward. Positive condition: conditioned food expectation, giving positive anticipation. Negative condition: access to the expected food is prevented, giving frustration. |
-| Annotation | 39 DogFACS variables, one frame coded every 200 ms by a certified coder (Solomon Coder). That is 15 annotation points per clip. |
+| Annotation | Solomon Coder, 0.2 s resolution, certified coder. **16–18 annotation points per clip (0.0 to 3.0, 3.2 or 3.4 s), not 15.** 43 codes in 12 categories. **Only one code per category per timestamp.** |
 | Setup | Dogs behind a transparent window, non-social context, controlled environment |
 
-- **Frame alignment pitfall.** At 25.25 fps, 0.2 s is 5.05 frames, not an integer. Align annotations to frames by timestamp (nearest frame), never by "every 5th frame". Stepping by 5 drifts by about 0.75 frame by the end of the clip.
-- **Clip count discrepancy.** The prior student project reports 231 videos. The reason is unknown, so treat the 164-clip balanced set from the spec as canonical.
+**Data files** live in `data/raw/`, which is git-ignored. The data is restricted and the repo is public, so never commit it.
+- `videos_bundle/Study 1_Raw data.csv` is the **master metadata and the single source of truth**. It is `;`-separated with `,` decimals and holds clip, dog, condition, `Valence` P/N, and 11 binary per-clip AUs.
+- `videos_bundle/Video blinding/*.avi` holds the clips.
+- `coding_sheets_csv/*.csv` holds the per-0.2 s DogFACS codes. Ignore the `X(1).csv` duplicates. Some files use `,` as the decimal separator in `Time`.
+- `videos_bundle/Coding sheets/*.arch` are the Solomon Coder sources.
+- `labels.csv` is **not authoritative**. It has a duplicate, a wrong dog ID and nonexistent IDs.
+- **ID join rule:** the master CSV drops leading zeros from 8-digit blinded IDs. Use `zfill(8)` for IDs of 6 or more digits.
+
+- **Frame alignment pitfall.** Use each clip's own FPS: `frame = round(t * fps)`. At 25.25 or 25.333 fps, 0.2 s is about 5.05 frames, not an integer. Align annotations to frames by timestamp (nearest frame), never by "every 5th frame".
+- **Clip count discrepancy.** The prior student project reports 231 videos, and its `labels.csv` has 233 unique IDs. Treat the 164-clip balanced set from the spec as canonical.
 
 ### Core DogFACS variables
 
@@ -70,12 +78,12 @@ These 11 variables were used by Bremhorst et al. and in the 2022 paper.
 | AU25 | Lips part | Lips & lip corners | |
 | AU26 | Jaw drop | Jaw / tongue | |
 | AD19 | Tongue show | Jaw / tongue | |
-| AD137 | Nose lick | Nose/muzzle and tongue | Motion AU; rare (40 samples in 2022) |
-| AD126 | Panting | Jaw / tongue | Motion AU |
+| AD137 | Nose lick | Nose/muzzle and tongue | Motion AU. **Very rare: only 32 annotation points in our files (2 P, 30 N)**; the paper's balanced set had 40 samples |
+| AD126 | Panting | Jaw / tongue | Motion AU. Coded under "gross behaviour" in the sheets |
 | EAD102 | Ears adductor | Ears | |
 | EAD103 | Ears flattener | Ears | Most important in the 11-variable set |
 
-**Eyes Up** belongs to the full 39-variable set. It was the strongest single predictor in 2022 and is likely a protocol artifact.
+**Eyes Up** belongs to the full variable set ("eye direction codes" in the sheets). It was the strongest single predictor in 2022 and is likely a protocol artifact. In our files it covers 31.8% of P annotation points but only 6.7% of N points.
 
 **What prior literature found:**
 - Ears adductor is more common in the positive condition.
@@ -145,7 +153,8 @@ The team starts with the following. It does **not** build the correspondence mod
 - **Baselines.** The 2022 results, plus the code and outputs of the prior student project.
 - **Compute.** The lab GPU server. DINOv2 features are computed once and cached.
 
-Formats, paths and storage locations are **unknown** (see §11).
+**Received (2026-12-03):** videos, DogFACS coding sheets and the master metadata, in `data/raw/` (see §3 and `docs/knowledge_base/09_dataset.md`).
+**Not yet received:** the SHIC-XE mapping and mesh, the SHIC-XE code, cached DINOv2 features, and the prior project's code and outputs. Their formats, paths and storage locations are **unknown** (see §11).
 
 ---
 
@@ -326,6 +335,13 @@ reports/            # report, presentation
 - Who is the DogFACS expert for the Stage 1 review, and when are they available? This is on the critical path.
 - Who are the expert raters for step 9, and when? Annika Bremhorst is the suggested first contact.
 - Is a draft manuscript a project deliverable?
+- **Data questions raised by the 2026-12-03 audit** (details in `docs/knowledge_base/08_discrepancies_and_open_questions.md`, section C):
+  - Where is the exact 164-clip balanced list?
+  - What do the conditions P, PreN, NP, N_x, NN_x and PNN_x mean?
+  - Is `389.avi` actually clip 194?
+  - Which subset of the 43 codes is "the 39 variables"?
+  - Were simultaneous codes within a category impossible, or just not recorded?
+  - Should coding after 3.0 s (the 3.2/3.4 rows) be used?
 - What are the project deadlines? Is this one semester or two?
 - Who is the co-supervisor?
 

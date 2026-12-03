@@ -12,6 +12,7 @@ The file we were given is named `מצגת סיום - אנונימיזציה בו
 ## Data (as they describe it)
 
 - 29 dogs and **231 labelled videos**, labelled as **"Happy" or "Sad"**. ⚠ The terminology is wrong, and we must not copy it (AGENTS §2). The 231 count also differs from the 248 raw / 164 balanced in the 2022 paper, for reasons unknown.
+- The `labels.csv` we received (2026-12-03) is very likely their label file: 233 unique videos, 29 dogs, 153 N / 81 P. It contains errors: a duplicated video with conflicting dog and label, a wrong dog ID, and 2 nonexistent IDs (see [09](09_dataset.md) §5). **Their results may be affected by these label errors.** For example, video 52518760 is labelled both P and N.
 - Pre-annotated **facial landmarks** for every frame (we don't need them).
 - "Veterinary" FACS annotations every 0.2 s. These are actually DogFACS codes from a certified coder; the slides call them "veterinarian" annotations.
 - Dog IDs in their per-dog table run from **1 to 30 with no dog 12** (29 dogs). Our ID mapping must be checked against the raw data.
