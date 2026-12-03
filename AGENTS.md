@@ -54,8 +54,11 @@ The facts in this section come from the 2022 paper and the spec, **corrected by 
 | Annotation | Solomon Coder, 0.2 s resolution, certified coder. **16–18 annotation points per clip (0.0 to 3.0, 3.2 or 3.4 s), not 15.** 43 codes in 12 categories. **Only one code per category per timestamp.** |
 | Setup | Dogs behind a transparent window, non-social context, controlled environment |
 
-**Data files** live in `data/raw/`, which is git-ignored. The data is restricted and the repo is public, so never commit it.
-- `videos_bundle/Study 1_Raw data.csv` is the **master metadata and the single source of truth**. It is `;`-separated with `,` decimals and holds clip, dog, condition, `Valence` P/N, and 11 binary per-clip AUs.
+**Data files** live in `data/raw/`. The versioning rules are in README.md under "Data". **The repo must be private**, because the data is restricted.
+- **Tracked:** the master table `data/raw/Study 1_Raw data.csv`, the coding-sheet CSVs (excluding the `(1)` duplicates), and the small derived CSVs.
+- **Never tracked:** videos, `.arch`, `.xlsx`, `labels.csv`, and large artifacts.
+- Local paths go in `configs/paths.yaml`, which is git-ignored. Its template is `configs/paths.example.yaml`.
+- `data/raw/Study 1_Raw data.csv` (tracked; a copy of `videos_bundle/Study 1_Raw data.csv`) is the **master metadata and the single source of truth**. It is `;`-separated with `,` decimals and holds clip, dog, condition, `Valence` P/N, and 11 binary per-clip AUs.
 - `videos_bundle/Video blinding/*.avi` holds the clips.
 - `coding_sheets_csv/*.csv` holds the per-0.2 s DogFACS codes. Ignore the `X(1).csv` duplicates. Some files use `,` as the decimal separator in `Time`.
 - `videos_bundle/Coding sheets/*.arch` are the Solomon Coder sources.

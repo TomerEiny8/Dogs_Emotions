@@ -2,12 +2,13 @@
 
 Every number on this page comes from inspecting the actual files on 2026-12-03, not from the paper. Where they disagree with the paper or the spec, the disagreement is logged in [08](08_discrepancies_and_open_questions.md).
 
-> **Restricted data.** The 2022 paper says the dataset is "available upon request". `data/raw/` and `data/derived/` are in `.gitignore`, and they must never be committed, because the GitHub repo is **public**.
+> **Restricted data.** The 2022 paper says the dataset is "available upon request". The repo must be **private**. Only the master table, the coding-sheet CSVs and the small derived CSVs are tracked; videos, `.arch`, `.xlsx` and `labels.csv` are not (README "Data").
 
 ## 1. Layout in the repo
 
 ```
-data/raw/                                   (git-ignored, read-only)
+data/raw/   (read-only; only "Study 1_Raw data.csv" + coding_sheets_csv/*.csv are tracked, repo must be private)
+├── Study 1_Raw data.csv                    # tracked copy of the master table
 ├── labels.csv                              # 3 cols: video, dog id, label (P/N). Secondary; has errors, see §5
 ├── coding_sheets_csv/                      # 258 files = 248 coding sheets + 10 identical "(1)" duplicates
 │   ├── 6.csv, 13.csv, ...                  # short-ID videos

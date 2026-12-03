@@ -1,7 +1,0 @@
-# Data locations, relative to the repo root (or absolute). Raw and derived data are git-ignored.
-raw:
-  videos_dir: data/raw/videos_bundle/Video blinding
-  raw_table: data/raw/videos_bundle/Study 1_Raw data.csv
-  coding_sheets_dir: data/raw/coding_sheets_csv
-derived_dir: data/derived
-results_dir: results

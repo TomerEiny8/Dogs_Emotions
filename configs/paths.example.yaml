@@ -1,0 +1,10 @@
+# Copy to configs/paths.yaml (git-ignored) and edit for your machine.
+# Relative paths are resolved from the repo root; absolute paths are allowed.
+raw:
+  # Local folder holding the 248 .avi clips (from the shared Google Drive folder; not in git).
+  videos_dir: /path/to/Videos/Video blinding
+  # Tracked in git:
+  raw_table: data/raw/Study 1_Raw data.csv
+  coding_sheets_dir: data/raw/coding_sheets_csv
+derived_dir: data/derived
+results_dir: results

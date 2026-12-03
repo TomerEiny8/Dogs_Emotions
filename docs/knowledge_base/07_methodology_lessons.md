@@ -21,7 +21,7 @@ Each item names its origin: **[Spec]**, **[P22]** (paper 2022), **[Prior]** (Att
 7e. **Coded span:** sheets run past 3.0 s, to 3.2 or 3.4 s. Decide whether to include those rows (D12), and apply the decision identically to labels and to features.
 7f. **One code per category per timestamp.** AUs in the same category (e.g. lower face AU) are mutually exclusive in the labels. Don't treat absence-because-another-code-was-chosen as a confident negative without considering this (D17).
 7g. **Exclude the orphans:** clip 194 (no video) and `389.avi` (no metadata), until the question is resolved.
-7h. **Privacy:** never commit `data/raw/` (restricted dataset, public repo), and never print dog names.
+7h. **Privacy:** the repo must be private. Never commit videos, `.arch`, `.xlsx` or `labels.csv` (README "Data"), and never print dog names.
 7i. **Condition sub-types** (P/PreN/NP, N/NN/PNN) and the short-ID vs. blinded-ID batches could act as confounds (recording batch, trial order). Check that the classifier isn't learning the batch. For example, report accuracy per condition type.
 
 ## Confounds

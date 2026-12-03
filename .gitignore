@@ -1,7 +1,32 @@
-# Raw dataset (restricted: available on request from the 2022 authors). Never commit.
-data/raw/
-data/derived/
+# --- Data versioning rules (see README.md "Data") ---
+# Never commit: videos, Solomon archives, xlsx duplicates, the erroneous labels.csv
 *.avi
+*.mp4
+*.arch
+*.xlsx
+labels.csv
+# Raw folder: only the coding-sheet CSVs and the master table are tracked
+data/raw/*
+!data/raw/coding_sheets_csv/
+!data/raw/Study 1_Raw data.csv
+data/raw/coding_sheets_csv/*(1).csv
+# Large derived artifacts
+data/cache/
+data/features/
+data/masks/
+data/derived/oracle_features.csv
+checkpoints/
+*.pt
+*.pkl
+*.npy
+*.npz
+*.h5
+*.parquet
+# Local config and secrets
+configs/paths.yaml
+.env
+.env.*
+# Python
 __pycache__/
 *.pyc
 .pytest_cache/
