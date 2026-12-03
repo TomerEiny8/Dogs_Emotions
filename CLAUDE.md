@@ -6,7 +6,7 @@ The main project context is in `AGENTS.md`. Read it in full before you write any
 
 ## Data
 
-The raw dataset is in `data/raw/`. Only the master table, the coding-sheet CSVs and the small derived CSVs are tracked; videos, `.arch`, `.xlsx` and `labels.csv` are never committed. The repo must be private. The rules are in README.md under "Data".
+The raw dataset is in `data/raw/`. Only the master table, the coding-sheet CSVs and the small derived CSVs are tracked; videos, `.arch`, `.xlsx` and `labels.csv` are never committed. The rules are in README.md under "Data".
 - Before writing any loader, read `docs/knowledge_base/09_dataset.md`.
 - The single source of truth is `data/raw/Study 1_Raw data.csv`.
 

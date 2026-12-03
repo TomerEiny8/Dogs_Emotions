@@ -6,3 +6,4 @@ pyyaml
 pytest
 opencv-python-headless
 shap
+markdown

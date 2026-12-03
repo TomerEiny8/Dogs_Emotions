@@ -23,7 +23,7 @@ python -m src.bottleneck.oracle # oracle concept bottleneck (Task 2)
 
 ## Data
 
-> This repo must be **private**. The dataset is shared on request by the 2022 authors and is not public.
+> The dataset comes from the 2022 authors (shared on request). Only small analysis files are tracked; videos stay on Google Drive.
 
 **In git (small, needed for analysis):**
 - `data/raw/Study 1_Raw data.csv` is the master table: video → dog, condition, valence. It is the **source of truth**.

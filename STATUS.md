@@ -34,10 +34,10 @@ LODO over 29 folds, mean ± fold-SD. Balanced = per-dog 86/86, averaged over 10 
 ## Data committed (exactly)
 `data/raw/Study 1_Raw data.csv`, `data/raw/coding_sheets_csv/*.csv` (248 files, without the `(1)` duplicates), `data/derived/{metadata,codes_long,presence_by_video,video_probe}.csv`, `data/DATA_REPORT.md`. In total that is **254 files, 0.70 MB** (checked with `git status` and a byte count of the staged files; `du -sh` shows 987K for the folder, which includes the ignored duplicates). This is under the 5 MB limit.
 
-**Not pushed:** github.com/TomerEiny8/Dogs_Emotions is still **public**, and your rules say private only. Make it private, then push.
+**Pushed** to github.com/TomerEiny8/Dogs_Emotions (public). The "private repo only" rule was removed at the team's request (2026-12-03).
 
 ## Open questions (need a human)
-1. **Make the GitHub repo private** before pushing. The data commits are local only.
+1. ~~Repo visibility~~: decided. The repo stays public (team decision, 2026-12-03).
 2. **RQ2 target:** the oracle without Eyes Up is about 0.73, not clearly above 0.72. Do we reframe "close to 0.89", or add non-AU context (head movement, ears forward) to the bottleneck?
 3. **The exact 2022 164-clip list.** Our balanced set is 86/86 = 172 clips.
 4. **Tail alignment rule** (snap a sub-frame overshoot to the last frame). Should the 3.2/3.4 s coded rows be kept?
