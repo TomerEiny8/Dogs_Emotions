@@ -1,0 +1,19 @@
+Time,not visible,unscorable,upper face AU,lower face AU,action descriptors,ear action descriptors,gross behaviour ,selfmade,marker,head direction codes,eye direction codes,lips part
+"0,00",,,,,,ears forward,,,start,head down,,
+"0,20",,,,,,ears forward,,,,head down,,
+"0,40",,,,,,ears forward,,,,head down,,
+"0,60",lower face not vis,,,,,ears forward,,,,head down,,
+"0,80",lower face not vis,,,,,ears forward,,,,head down,,
+"1,00",lower face not vis,,,,,ears forward,,,,head down,,
+"1,20",lower face not vis,,,,,ears forward,,,,head down,,
+"1,40",lower face not vis,,inner brow raiser,,,ears forward,,,,head down,,
+"1,60",,,,jaw drop,nose lick,ears forward,,,,head down,,lips part
+"1,80",,,,nose wrinkler & upper lip raiser,,ears forward,,,,head down,,lips part
+"2,00",,,inner brow raiser,,,ears forward,,,,head turn right,,
+"2,20",,,,,,,,,,head turn right,,
+"2,40",,,,jaw drop,tongue show,,,,,,,lips part
+"2,60",,,,nose wrinkler & upper lip raiser,,,,,,,,
+"2,80",,,inner brow raiser,,,,,,,,,
+"3,00",,,,,,ears forward,,,,,,
+"3,20",,,,,,ears forward,sniff,,,,,
+"3,40",,,,,,,,,stop,,,

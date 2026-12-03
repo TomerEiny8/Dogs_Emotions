@@ -1,0 +1,19 @@
+Time,not visible,unscorable,upper face AU,lower face AU,action descriptors,ear action descriptors,gross behaviour ,selfmade,marker,head direction codes,eye direction codes,lips part
+"0,00",,,,jaw drop,tongue show,,,,start,,,lips part
+"0,20",,,,,,,,,,,,lips part
+"0,40",,,,,,,sniff,,,,,lips part
+"0,60",,,,,,,,,,,,lips part
+"0,80",,,,,,ears flattener,,,,,,lips part
+"1,00",,,,,,ears flattener,,,,head turn left,eyes turn left,lips part
+"1,20",,,,,,ears flattener,,,,head down,eyes turn left,lips part
+"1,40",,,inner brow raiser,,,ears flattener,,,,head down,eyes turn right,lips part
+"1,60",,,,,,,,,,head down,eyes turn right,lips part
+"1,80",,,,,,ears flattener,,,,head down,,lips part
+"2,00",,,,lower lip depressor,,,sniff,,,,,lips part
+"2,20",,,,,,,,,,,,lips part
+"2,40",,,,,,,,,,,,lips part
+"2,60",,,,,,,,,,,,lips part
+"2,80",,,blink,,,,,,,head turn left,eyes turn left,lips part
+"3,00",,,,,,,,,,head down,eyes turn left,lips part
+"3,20",,,inner brow raiser,,,,,,,head down,eyes turn right,lips part
+"3,40",,,,,,,,,stop,head down,eyes turn right,lips part

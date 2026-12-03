@@ -1,0 +1,19 @@
+Time,not visible,unscorable,upper face AU,lower face AU,action descriptors,ear action descriptors,gross behaviour ,selfmade,marker,head direction codes,eye direction codes,lips part
+"0,00",,,,,,ears flattener,,,start,head down,,
+"0,20",,,,jaw drop,nose lick,ears flattener,,,,head down,,lips part
+"0,40",,,,nose wrinkler & upper lip raiser,,ears flattener,,,,head up,,lips part
+"0,60",,,,,,ears flattener,,,,head up,,
+"0,80",,,,,,ears flattener,,,,head up,,
+"1,00",,,,,,ears flattener,,,,head down,eyes turn right,
+"1,20",,,,nose wrinkler & upper lip raiser,,ears flattener,sniff,,,head down,,lips part
+"1,40",,,,jaw drop,nose lick,ears flattener,,,,head turn right,,lips part
+"1,60",,,,,,ears flattener,,,,head turn right,,lips part
+"1,80",entire face not vis,,,,,ears flattener,,,,head down,,
+"2,00",lower face not vis,,,,,ears flattener,,,,head down,,
+"2,20",lower face not vis,,,,,ears flattener,,,,head down,,
+"2,40",lower face not vis,,inner brow raiser,,,ears flattener,sniff,,,head turn left,,
+"2,60",,,,,,ears flattener,,,,head turn left,,
+"2,80",,,,,,ears flattener,sniff,,,head up,,
+"3,00",,,,,,ears flattener,,,,head turn left,,
+"3,20",,,,,,ears flattener,,,,head turn left,,
+"3,40",,,,,,ears flattener,,,stop,head turn left,eyes turn right,

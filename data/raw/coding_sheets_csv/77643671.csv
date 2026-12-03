@@ -1,0 +1,17 @@
+Time,not visible,unscorable,upper face AU,lower face AU,action descriptors,ear action descriptors,gross behaviour ,selfmade,marker,head direction codes,eye direction codes,lips part
+"0,00",eyes not vis,,,,,,,,start,head up,,lips part
+"0,20",eyes not vis,,,nose wrinkler & upper lip raiser,,,,,,head up,,lips part
+"0,40",eyes not vis,,,lower lip depressor,,,,,,head up,,lips part
+"0,60",eyes not vis,,,,,,,,,head up,,lips part
+"0,80",eyes not vis,,,,,ears flattener,,,,head up,,lips part
+"1,00",,,,nose wrinkler & upper lip raiser,,ears flattener,,,,head turn right,,lips part
+"1,20",,,,,,ears flattener,,,,head turn right,,
+"1,40",entire face not vis,,,,,ears flattener,,,,head down,,
+"1,60",entire face not vis,,,,,ears flattener,,,,head down,,
+"1,80",lower face not vis,,,,,ears flattener,,,,head turn right,,
+"2,00",entire face not vis,,,,,ears flattener,,,,head turn right,,
+"2,20",lower face not vis,,,,,ears flattener,,,,head down,,
+"2,40",lower face not vis,,,,,ears flattener,,,,head down,,
+"2,60",,,,nose wrinkler & upper lip raiser,,ears flattener,,,,,,
+"2,80",entire face not vis,,,,,ears flattener,,,,head down,,
+"3,00",lower face not vis,,,,,ears flattener,,,stop,head down,,
