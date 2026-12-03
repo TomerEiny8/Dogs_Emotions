@@ -1,0 +1,7 @@
+# Raw dataset (restricted: available on request from the 2022 authors). Never commit.
+data/raw/
+data/derived/
+*.avi
+__pycache__/
+*.pyc
+.pytest_cache/
